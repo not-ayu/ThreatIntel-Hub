@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1119" />
+    <meta name="description" content="A private, explainable threat intelligence workspace." />
+    <title>ThreatIntel Hub</title>
+    <link rel="stylesheet" href="/app.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar hidden">
+        <a class="brand" href="/" aria-label="ThreatIntel Hub home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span><strong>ThreatIntel</strong><small>HUB / ANALYST WORKSPACE</small></span>
+        </a>
+        <div class="side-label">WORKSPACE</div>
+        <button class="nav-item active" id="nav-investigate" type="button"><span class="nav-icon">⌕</span>Investigate</button>
+        <button class="nav-item" id="nav-history" type="button"><span class="nav-icon">◷</span>Investigation history</button>
+        <div class="side-bottom">
+          <div class="privacy-card">
+            <span class="privacy-icon">⌑</span>
+            <strong>Private by design</strong>
+            <p>Indicators are checked through configured intelligence providers. This tool never probes the indicator itself.</p>
+            <button type="button" id="privacy-toggle">Data handling <span>↗</span></button>
+          </div>
+          <div class="account-row">
+            <div class="avatar">TH</div>
+            <div class="account-meta"><strong>Workspace owner</strong><small>Single principal</small></div>
+            <button id="logout-button" class="icon-button" type="button" title="Sign out" aria-label="Sign out">↪</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar hidden">
+          <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="page-title">Investigate</strong></div>
+          <div class="top-actions"><span class="mode-pill" id="mode-pill"><i></i><span>DEMO MODE</span></span><button class="help-button" id="about-button" type="button">About this tool <span>↗</span></button></div>
+        </header>
+
+        <section class="login-gate" id="login-gate">
+          <div class="login-card">
+            <div class="brand-mark large" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="eyebrow">PRIVATE ANALYST WORKSPACE</div>
+            <h1>Sign in to ThreatIntel Hub</h1>
+            <p>Use the workspace passphrase to open your investigations.</p>
+            <form id="login-form">
+              <label for="passphrase">Workspace passphrase</label>
+              <input id="passphrase" type="password" autocomplete="current-password" required minlength="1" />
+              <button class="primary-button full-button" type="submit">Open workspace <span>→</span></button>
+              <div class="form-error" id="login-error" role="alert"></div>
+            </form>
+            <div class="secure-note"><span>◈</span> Session protected · No secrets stored in your browser</div>
+          </div>
+        </section>
+
+        <section class="workspace-view hidden" id="workspace-view">
+          <div class="page-content" id="investigate-view">
+            <div class="intro-row">
+              <div>
+                <div class="eyebrow">THREAT INTELLIGENCE / LOOKUP</div>
+                <h1>Know what the evidence says.</h1>
+                <p class="lede">Investigate an indicator across trusted sources. Every result shows what was checked, what was missing, and how the score was formed.</p>
+              </div>
+              <div class="intro-stamp"><span class="stamp-dot"></span> DEFENSIVE ANALYSIS <span>·</span> READ-ONLY</div>
+            </div>
+
+            <section class="search-panel" aria-labelledby="search-heading">
+              <div class="panel-topline"><span class="step-number">01</span><div><h2 id="search-heading">Start an investigation</h2><p>One indicator per lookup. No scanning or probing.</p></div><span class="supported-types">IPv4 <i>·</i> Domain <i>·</i> URL <i>·</i> SHA-256</span></div>
+              <form id="investigation-form" class="search-form">
+                <label class="sr-only" for="ioc-input">Indicator to investigate</label>
+                <span class="search-glyph" aria-hidden="true">⌕</span>
+                <input id="ioc-input" name="ioc" maxlength="2048" autocomplete="off" placeholder="Enter an IP, domain, URL, or SHA-256 hash" required />
+                <button class="primary-button" type="submit" id="investigate-button">Investigate <span>→</span></button>
+              </form>
+              <div class="search-foot"><span><b class="lock-glyph">⌑</b> Your provider keys stay server-side</span><span id="source-summary">Sources: VirusTotal · AlienVault OTX</span></div>
+              <p class="live-disclosure hidden" id="live-disclosure" role="note">LIVE lookups send the indicator to VirusTotal and OTX. VirusTotal may add queried indicators to its community dataset. Do not submit confidential indicators.</p>
+              <div class="form-error" id="investigation-error" role="alert"></div>
+            </section>
+
+            <section class="result-section hidden" id="result-section" aria-live="polite">
+              <div class="section-heading"><div><div class="eyebrow">INVESTIGATION RESULT</div><h2>Assessment</h2></div><button class="text-button" id="clear-result" type="button">Clear result <span>×</span></button></div>
+              <div id="result-container"></div>
+            </section>
+
+            <section class="recent-section">
+              <div class="section-heading compact"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Recent investigations</h2></div><button class="text-button" id="view-all" type="button">View history <span>→</span></button></div>
+              <div class="history-list" id="recent-list"><div class="empty-row">Sign in to load your investigation history.</div></div>
+            </section>
+
+            <section class="data-panel hidden" id="data-panel">
+              <div class="section-heading compact"><div><div class="eyebrow">TRANSPARENCY</div><h2>How data is handled</h2></div><button class="text-button" id="close-data" type="button">Close <span>×</span></button></div>
+              <div class="data-grid"><article><strong>What is sent</strong><p>In LIVE mode, the server sends the normalized indicator to the applicable configured intelligence providers. In DEMO mode, synthetic fixtures are used and no provider is contacted.</p></article><article><strong>What stays private</strong><p>Provider keys and the workspace passphrase stay on the server. Authentication cookies contain signed session state only, never indicator values or provider payloads.</p></article><article><strong>What the tool does not do</strong><p>ThreatIntel Hub does not scan, probe, connect to, download from, or execute the submitted indicator.</p></article></div>
+            </section>
+
+            <footer class="page-footer"><span>THREATINTEL HUB <b>V0.1</b></span><span>Explainable results · Missing data stays visible</span></footer>
+          </div>
+
+          <div class="page-content hidden" id="history-view">
+            <div class="intro-row history-intro"><div><div class="eyebrow">WORKSPACE / RECORDS</div><h1>Investigation history</h1><p class="lede">Reopen and review prior assessments. Deleting an investigation does not purge the shared provider cache.</p></div><button class="primary-button" id="new-investigation" type="button">New investigation <span>+</span></button></div>
+            <section class="history-panel"><div class="history-toolbar"><div class="history-count" id="history-count">Loading…</div><form id="history-search-form"><label class="sr-only" for="history-search">Filter history</label><input id="history-search" placeholder="Filter by indicator" /><button type="submit" aria-label="Filter history">⌕</button></form></div><div class="history-list full-history" id="history-list"></div><div class="form-error" id="history-error" role="alert"></div></section>
+            <footer class="page-footer"><span>THREATINTEL HUB <b>V0.1</b></span><span>Private workspace · Latest 50 records</span></footer>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

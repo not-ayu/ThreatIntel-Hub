@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Investigation {
+  id                String           @id @default(uuid()) @db.Uuid
+  iocValue          String           @map("ioc_value") @db.VarChar(2048)
+  iocNormalised     String           @map("ioc_normalised") @db.VarChar(2048)
+  iocType           String           @map("ioc_type") @db.VarChar(16)
+  status            String           @default("COMPLETE") @db.VarChar(24)
+  dataMode          String           @map("data_mode") @db.VarChar(16)
+  riskScore         Int?             @map("risk_score")
+  riskBand          String?          @map("risk_band") @db.VarChar(24)
+  confidence        Float?
+  confidenceLabel   String?          @map("confidence_label") @db.VarChar(16)
+  sourceCount       Int              @default(0) @map("source_count")
+  verdict           String           @db.VarChar(24)
+  verdictQualifier  String?          @map("verdict_qualifier") @db.VarChar(24)
+  scoringVersion    String           @map("scoring_version") @db.VarChar(24)
+  attackVersion     String           @map("attack_version") @db.VarChar(24)
+  scoreBreakdown    Json?            @map("score_breakdown") @db.JsonB
+  missingSignals    Json             @default("[]") @map("missing_signals") @db.JsonB
+  attackMappings    Json             @default("[]") @map("attack_mappings") @db.JsonB
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt       DateTime?        @map("completed_at") @db.Timestamptz(3)
+  providerResults   ProviderResult[]
+
+  @@index([iocNormalised, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("investigations")
+}
+
+model ProviderResult {
+  id            String        @id @default(uuid()) @db.Uuid
+  investigationId String      @map("investigation_id") @db.Uuid
+  providerKey   String        @map("provider_key") @db.VarChar(32)
+  status        String        @db.VarChar(24)
+  sourceMode    String        @map("source_mode") @db.VarChar(16)
+  latencyMs     Int?          @map("latency_ms")
+  fetchedAt     DateTime?     @map("fetched_at") @db.Timestamptz(3)
+  errorCode     String?       @map("error_code") @db.VarChar(48)
+  signals       Json          @default("[]") @db.JsonB
+  rawPayload    Json?         @map("raw_payload") @db.JsonB
+  rawExpiresAt  DateTime?     @map("raw_expires_at") @db.Timestamptz(3)
+  attribution   String        @db.VarChar(200)
+  investigation Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@unique([investigationId, providerKey])
+  @@map("provider_results")
+}
+
+model ProviderCache {
+  id            String   @id @default(uuid()) @db.Uuid
+  iocType       String   @map("ioc_type") @db.VarChar(16)
+  iocNormalised String   @map("ioc_normalised") @db.VarChar(2048)
+  providerKey   String   @map("provider_key") @db.VarChar(32)
+  payload       Json     @db.JsonB
+  fetchedAt     DateTime @map("fetched_at") @db.Timestamptz(3)
+  expiresAt     DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@unique([iocType, iocNormalised, providerKey])
+  @@index([expiresAt])
+  @@map("provider_cache")
+}
+
+model ProviderUsage {
+  providerKey String   @map("provider_key") @db.VarChar(32)
+  windowType  String   @map("window_type") @db.VarChar(16)
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  used        Int      @default(0)
+  limit       Int
+
+  @@id([providerKey, windowType, windowStart])
+  @@map("provider_usage")
+}
+
+model AttackTechnique {
+  id          String   @id @db.VarChar(16)
+  name        String   @db.VarChar(200)
+  tactics     String[]
+  url         String   @db.VarChar(500)
+  description String   @db.Text
+
+  @@map("attack_techniques")
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  action     String   @db.VarChar(40)
+  targetType String   @map("target_type") @db.VarChar(40)
+  targetId   String   @map("target_id") @db.VarChar(64)
+  metadata   Json     @default("{}") @db.JsonB
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt(sort: Desc)])
+  @@map("audit_events")
+}
