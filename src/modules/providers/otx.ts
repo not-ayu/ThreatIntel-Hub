@@ -43,13 +43,13 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : null;
 }
 
-interface PulseSummary {
+export interface OtxPulseSummary {
   pulseCount: number;
   attackIds: string[];
   observedAt: string | null;
 }
 
-function readPulses(body: unknown): PulseSummary | null {
+export function normalizeOtxPulses(body: unknown): OtxPulseSummary | null {
   const pulseInfo = asRecord(asRecord(body)?.pulse_info);
   if (!pulseInfo) return null;
 
@@ -109,7 +109,7 @@ export class OtxProvider implements ThreatProvider {
     if (!response.ok) return failureResult("otx", response, ATTRIBUTION);
 
     const fetchedAt = new Date().toISOString();
-    const summary = readPulses(response.body);
+    const summary = normalizeOtxPulses(response.body);
     if (!summary) {
       return {
         provider: "otx",

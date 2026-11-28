@@ -46,7 +46,7 @@ function count(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
 }
 
-interface Analysis {
+export interface VirusTotalAnalysis {
   malicious: number;
   suspicious: number;
   harmless: number;
@@ -54,7 +54,7 @@ interface Analysis {
   observedAt: string | null;
 }
 
-function readAnalysis(body: unknown): Analysis | null {
+export function normalizeVirusTotalAnalysis(body: unknown): VirusTotalAnalysis | null {
   const data = asRecord(asRecord(body)?.data);
   const attributes = asRecord(data?.attributes);
   const stats = asRecord(attributes?.last_analysis_stats);
@@ -95,7 +95,7 @@ export class VirusTotalProvider implements ThreatProvider {
     if (!response.ok) return failureResult("virustotal", response, ATTRIBUTION);
 
     const fetchedAt = new Date().toISOString();
-    const analysis = readAnalysis(response.body);
+    const analysis = normalizeVirusTotalAnalysis(response.body);
     if (!analysis) {
       return {
         provider: "virustotal",

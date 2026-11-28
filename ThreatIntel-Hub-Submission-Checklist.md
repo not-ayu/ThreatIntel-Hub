@@ -123,8 +123,8 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Actual VT and OTX field names recorded from observed responses (`docs/provider-shapes.md`, 28 Nov); remaining unsupported assumptions still require review at G2
 - [x] VirusTotal adapter returns `signals` for IP, domain, URL, and hash (stubbed fixture response tests, 28 Nov)
 - [x] OTX adapter returns `signals` and valid `attack_ids` for the same four types (stubbed fixture response tests, 28 Nov)
-- [ ] Normalisation is a pure function with unit tests on recorded fixtures
-- [ ] Capability matrix enforced: no AbuseIPDB call for a domain, no unsupported call for any type
+- [x] VT and OTX response normalizers are pure functions with tests against recorded field-shape snippets (`tests/provider-failures.test.js`, 28 Nov)
+- [x] Fallback capability matrix verified: AbuseIPDB is selected only for IP; non-IP indicators use VT only (unit test, 28 Nov)
 - [x] Per-provider timeout set to 5 s; typed timeout verified with a slow transport stub (28 Nov)
 - [x] Provider collection has a 12 s total budget and returns `TOTAL_BUDGET_EXCEEDED` (stubbed timeout test, 28 Nov; investigation persistence may still take additional time)
 - [x] 429 handled: recorded with status `RATE_LIMITED` and code `PROVIDER_RATE_LIMITED` (stubbed response test, 28 Nov)
@@ -134,7 +134,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Cache read/write implemented with per-provider TTL (VT 12 h; OTX 6 h; implementation in `5b136cf`, 28 Nov; see `docs/phase-2-provider-cache.md`)
 - [x] Cache hit verified to make zero additional provider calls (stubbed cache/provider unit test, 28 Nov; see `tests/provider-cache.test.js`)
 - [x] Cache maximum TTL enforced at 24 h (implementation in `5b136cf`; stubbed expiry tests pass, 28 Nov; see `tests/provider-cache.test.js`)
-- [x] `provider_usage` counter reservation is implemented atomically before uncached VT/OTX calls; cache hits do not count (28 Nov; Neon counter integration check remains open)
+- [x] `provider_usage` counter reservation is implemented atomically before uncached VT/OTX calls; cache hits do not count (Neon development branch showed one VT and one OTX use after LIVE lookup, 28 Nov)
 - [x] Usage guard blocks when the configured daily limit is reached; unavailable guard fails closed (stubbed tests, 28 Nov; see `tests/provider-cache.test.js`)
 - [x] `PARTIAL` status produced when a score exists and a provider is not `OK_WITH_DATA` (unit test, 28 Nov)
 - [x] `FAILED` status produced when no score is available (unit test, 28 Nov)

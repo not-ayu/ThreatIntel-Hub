@@ -18,12 +18,18 @@ const [
   { scoreRisk },
   { normalizeIoc },
   { presentInvestigation },
+  { normalizeVirusTotalAnalysis },
+  { normalizeOtxPulses },
+  { liveProviders },
 ] = await Promise.all([
   import("../src/modules/providers/http.ts"),
   import("../src/modules/providers/collect.ts"),
   import("../src/modules/scoring/risk.ts"),
   import("../src/modules/validation/ioc.ts"),
   import("../src/modules/investigations/service.ts"),
+  import("../src/modules/providers/virustotal.ts"),
+  import("../src/modules/providers/otx.ts"),
+  import("../src/modules/providers/collect.ts"),
 ]);
 
 async function withStubbedFetch(response, action) {
@@ -278,4 +284,48 @@ test("investigation API projection never includes stored raw provider payloads",
   assert.equal("rawPayload" in result.providers[0], false);
   assert.equal("rawExpiresAt" in result.providers[0], false);
   assert.equal(JSON.stringify(result).includes("must-not-escape"), false);
+});
+
+test("pure normalizers accept the observed VT and OTX field shapes", () => {
+  const vt = normalizeVirusTotalAnalysis({
+    data: {
+      attributes: {
+        last_analysis_stats: {
+          malicious: 0,
+          suspicious: 0,
+          undetected: 31,
+          harmless: 61,
+          timeout: 0,
+        },
+        last_analysis_date: 1795879660,
+      },
+    },
+  });
+  assert.deepEqual(vt, {
+    malicious: 0,
+    suspicious: 0,
+    harmless: 61,
+    undetected: 31,
+    observedAt: new Date(1795879660 * 1000).toISOString(),
+  });
+
+  const otx = normalizeOtxPulses({
+    pulse_info: {
+      count: 50,
+      pulses: [{ attack_ids: [], modified: "2026-11-20T10:00:00Z" }],
+    },
+  });
+  assert.deepEqual(otx, {
+    pulseCount: 50,
+    attackIds: [],
+    observedAt: "2026-11-20T10:00:00.000Z",
+  });
+});
+
+test("fallback provider capability is IP-only", () => {
+  for (const value of ["8.8.8.8", "example.com", "https://example.com/", "a".repeat(64)]) {
+    const ioc = normalizeIoc(value);
+    const keys = liveProviders(ioc, "OTX_FALLBACK").map((provider) => provider.key);
+    assert.deepEqual(keys, ioc.type === "IP" ? ["virustotal", "abuseipdb"] : ["virustotal"]);
+  }
 });

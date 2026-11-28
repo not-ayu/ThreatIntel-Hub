@@ -64,7 +64,7 @@ class GatedAbuseIpdbProvider implements ThreatProvider {
   }
 }
 
-function liveProviders(ioc: NormalizedIoc, profile: ProviderProfile): ThreatProvider[] {
+export function liveProviders(ioc: NormalizedIoc, profile: ProviderProfile): ThreatProvider[] {
   const virustotal = new VirusTotalProvider(env.VIRUSTOTAL_API_KEY);
   if (profile === "INITIAL") {
     return [virustotal, new OtxProvider(env.OTX_API_KEY)];
