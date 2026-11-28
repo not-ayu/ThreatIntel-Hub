@@ -336,7 +336,7 @@ No Docker requirement. A Neon development branch removes local database setup.
 | Table | Purpose | Key fields |
 |---|---|---|
 | `investigations` | One submission and its result | `id`, `ioc_value`, `ioc_normalised`, `ioc_type`, `status`, `data_mode`, `risk_score`, `risk_band`, `confidence`, `confidence_label`, `source_count`, `verdict`, `verdict_qualifier`, `scoring_version`, `attack_version`, `score_breakdown` JSONB, `missing_signals` JSONB, `attack_mappings` JSONB, `created_at`, `completed_at` |
-| `provider_results` | Per-provider outcome | `id`, `investigation_id`, `provider_key`, `status`, `source_mode`, `latency_ms`, `fetched_at`, `error_code`, `signals` JSONB, `raw_payload` JSONB, `raw_expires_at`, `attribution` |
+| `provider_results` | Per-provider outcome | `id`, `investigation_id`, `provider_key`, `status`, `source_mode`, `latency_ms`, `fetched_at`, `error_code`, `signals` JSONB, `attribution` (nullable `raw_payload` / `raw_expires_at` schema columns are reserved and unused in V0.1) |
 | `provider_cache` | Shared response cache | `id`, `ioc_type`, `ioc_normalised`, `provider_key`, `payload` JSONB, `fetched_at`, `expires_at` |
 | `provider_usage` | Quota counter | `provider_key`, `window_type`, `window_start`, `used`, `limit` |
 | `attack_techniques` | Curated reference | `id`, `name`, `tactics` text[], `url`, `description` |
@@ -444,7 +444,7 @@ This is a pre-planned contingency, not a scramble. The adapter interface exists 
 | Method | Input | Output | Rule |
 |---|---|---|---|
 | `supports(type)` | IOC type | boolean | Static |
-| `fetch(ioc)` | Normalised IOC | Raw payload or typed error | 5 s timeout, no retries beyond one |
+| `fetch(ioc)` | Normalised IOC | Normalised provider result or typed error; full raw bodies are not persisted | 5 s timeout, no retries beyond one |
 | `normalise(raw)` | Payload | `signals`, `context`, `assertions` | Pure function |
 | `key()` | — | Provider key | Stable identifier |
 
@@ -613,7 +613,7 @@ These are **not** cuttable.
 | S9 | Secure headers | CSP, `nosniff`, frame denial, referrer policy | Header test |
 | S10 | CSRF | `SameSite=Lax` + Origin check on state-changing requests | Test |
 | S11 | Database access | Prisma parameterised queries only | Code review |
-| S12 | Sensitive data exposure | Raw payloads never returned by the API | Contract test |
+| S12 | Sensitive data exposure | Full raw provider payloads are not persisted or returned; only normalized signals are retained | Provider result mapping and API projection contract test |
 | S13 | Privacy disclosure | Data-sources page: what is sent to VT/OTX and when | Manual review |
 | S14 | Deletion | Hard delete + tombstone without IOC value | Deletion test |
 | S15 | Dependency safety | `npm audit` before submission; no unknown packages | Audit output |
@@ -906,7 +906,7 @@ ATT&CK depth (40 → 20 techniques), UI polish, test count, filters, deployment,
 | AC-12 | A provider timeout yields `PARTIAL`, not a crash | Fault injection |
 | AC-13 | A rate-limited provider is recorded with a reason | Simulated 429 |
 | AC-14 | Missing data is listed, not scored as zero | Fixture with the secondary provider absent (OTX initially; AbuseIPDB if fallback is active) |
-| AC-15 | Raw payloads are not returned by the API | Response inspection |
+| AC-15 | Full raw provider payloads are not persisted or returned; saved provider results contain normalized signals only | Provider persistence mapping and API response projection inspection |
 | AC-16 | Each result carries provider attribution | UI and API check |
 | AC-17 | Synchronous V0.1 exposes no job-cancellation feature or cancellation endpoint | API contract inspection |
 

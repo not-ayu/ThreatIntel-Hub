@@ -138,7 +138,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Usage guard blocks when the configured daily limit is reached; unavailable guard fails closed (stubbed tests, 28 Nov; see `tests/provider-cache.test.js`)
 - [x] `PARTIAL` status produced when a score exists and a provider is not `OK_WITH_DATA` (unit test, 28 Nov)
 - [x] `FAILED` status produced when no score is available (unit test, 28 Nov)
-- [ ] Raw payloads stored but never returned by the API (API projection test confirms raw fields are never returned; raw payload storage remains intentionally absent)
+- [x] V0.1 does not persist full raw provider payloads; it stores only normalized signals to minimize retained provider data. The nullable `raw_payload`/`raw_expires_at` columns remain unused for this release. API projection test confirms raw fields are never returned (`tests/provider-failures.test.js`, 28 Nov)
 - [x] Contract tests cover stubbed provider fixtures and all four IOC types; CI tests make no live provider calls (28 Nov)
 
 **Gate G2 (12 Dec, hard):** verify real responses and normalisation for the initial providers and decide whether OTX is viable for the planned workflow.
@@ -331,7 +331,7 @@ Tick only when the criterion passes in the submission build.
 - [ ] AC-12 provider timeout yields `PARTIAL`, not a crash
 - [ ] AC-13 rate-limited provider recorded with a reason
 - [ ] AC-14 missing secondary-provider data listed, not scored as zero (OTX initially; AbuseIPDB after fallback)
-- [ ] AC-15 raw payloads not returned by the API
+- [x] AC-15 full raw provider payloads are neither persisted nor returned; normalized provider results only (projection contract test and persistence mapping review, 28 Nov)
 - [ ] AC-16 each result carries provider attribution
 - [ ] AC-17 synchronous V0.1 exposes no job-cancellation feature or cancellation endpoint
 
