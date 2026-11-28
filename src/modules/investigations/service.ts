@@ -71,7 +71,7 @@ export async function createInvestigation(rawIoc: string) {
   return presentInvestigation(saved, attackMappings);
 }
 
-function presentInvestigation(
+export function presentInvestigation(
   row: {
     id: string;
     iocValue: string;
@@ -102,6 +102,8 @@ function presentInvestigation(
       errorCode: string | null;
       signals: Prisma.JsonValue;
       attribution: string;
+      rawPayload?: Prisma.JsonValue | null;
+      rawExpiresAt?: Date | null;
     }>;
   },
   attackMappings?: unknown,

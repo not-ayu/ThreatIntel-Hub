@@ -12,13 +12,19 @@ const [{ VirusTotalProvider }, { OtxProvider }, { determineInvestigationStatus }
     import("../src/modules/providers/otx.ts"),
     import("../src/modules/investigations/status.ts"),
   ]);
-const [{ fetchJson }, { collectProviderResults }, { scoreRisk }, { normalizeIoc }] =
-  await Promise.all([
-    import("../src/modules/providers/http.ts"),
-    import("../src/modules/providers/collect.ts"),
-    import("../src/modules/scoring/risk.ts"),
-    import("../src/modules/validation/ioc.ts"),
-  ]);
+const [
+  { fetchJson },
+  { collectProviderResults },
+  { scoreRisk },
+  { normalizeIoc },
+  { presentInvestigation },
+] = await Promise.all([
+  import("../src/modules/providers/http.ts"),
+  import("../src/modules/providers/collect.ts"),
+  import("../src/modules/scoring/risk.ts"),
+  import("../src/modules/validation/ioc.ts"),
+  import("../src/modules/investigations/service.ts"),
+]);
 
 async function withStubbedFetch(response, action) {
   const originalFetch = globalThis.fetch;
@@ -215,4 +221,61 @@ test("one provider's 5xx failure preserves the other provider's score", async ()
     ),
     "PARTIAL",
   );
+});
+
+test("provider collection returns a clear failure when its total budget expires", async () => {
+  const provider = new VirusTotalProvider("dummy-key");
+  const collection = await collectProviderResults(
+    [provider],
+    normalizeIoc("example.com"),
+    () => new Promise(() => {}),
+    20,
+  );
+
+  assert.equal(collection.results[0].status, "PROVIDER_ERROR");
+  assert.equal(collection.results[0].errorCode, "TOTAL_BUDGET_EXCEEDED");
+  assert.deepEqual(collection.signals, []);
+});
+
+test("investigation API projection never includes stored raw provider payloads", () => {
+  const result = presentInvestigation({
+    id: "00000000-0000-4000-8000-000000000001",
+    iocValue: "example.com",
+    iocNormalised: "example.com",
+    iocType: "DOMAIN",
+    status: "COMPLETE",
+    dataMode: "LIVE",
+    riskScore: 5,
+    riskBand: "CLEAN",
+    confidence: 0.5,
+    confidenceLabel: "MEDIUM",
+    sourceCount: 2,
+    verdict: "CLEAN",
+    verdictQualifier: null,
+    scoringVersion: "v0.1.0",
+    attackVersion: "test",
+    scoreBreakdown: {},
+    missingSignals: [],
+    attackMappings: [],
+    createdAt: new Date("2026-11-28T00:00:00Z"),
+    completedAt: new Date("2026-11-28T00:00:01Z"),
+    providerResults: [
+      {
+        providerKey: "virustotal",
+        status: "OK_WITH_DATA",
+        sourceMode: "LIVE",
+        latencyMs: 10,
+        fetchedAt: new Date("2026-11-28T00:00:00Z"),
+        errorCode: null,
+        signals: [],
+        attribution: "VirusTotal",
+        rawPayload: { privateResponse: "must-not-escape" },
+        rawExpiresAt: new Date("2026-11-29T00:00:00Z"),
+      },
+    ],
+  });
+
+  assert.equal("rawPayload" in result.providers[0], false);
+  assert.equal("rawExpiresAt" in result.providers[0], false);
+  assert.equal(JSON.stringify(result).includes("must-not-escape"), false);
 });

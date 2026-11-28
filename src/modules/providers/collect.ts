@@ -87,15 +87,32 @@ function adapterFailure(provider: ThreatProvider): ProviderResult {
 }
 
 type ProviderFetcher = (provider: ThreatProvider, ioc: NormalizedIoc) => Promise<ProviderResult>;
+export const TOTAL_PROVIDER_BUDGET_MS = 12_000;
 
 export async function collectProviderResults(
   providers: ThreatProvider[],
   ioc: NormalizedIoc,
   fetchProvider: ProviderFetcher = fetchWithProviderCache,
+  budgetMs: number = TOTAL_PROVIDER_BUDGET_MS,
 ): Promise<Collection> {
-  const settled = await Promise.allSettled(
-    providers.map((provider) => fetchProvider(provider, ioc)),
-  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), budgetMs);
+  });
+  const completed = Promise.allSettled(providers.map((provider) => fetchProvider(provider, ioc)));
+  const settled = await Promise.race([completed, timedOut]);
+  if (timer) clearTimeout(timer);
+  if (settled === null) {
+    return {
+      results: providers.map((provider) => ({
+        ...adapterFailure(provider),
+        errorCode: "TOTAL_BUDGET_EXCEEDED",
+        attribution: "Provider collection exceeded the 12 second request budget.",
+      })),
+      signals: [],
+      attackIds: [],
+    };
+  }
   const results = settled.map((outcome, index) => {
     if (outcome.status === "fulfilled") return outcome.value;
     return adapterFailure(providers[index]!);

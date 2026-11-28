@@ -126,7 +126,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [ ] Normalisation is a pure function with unit tests on recorded fixtures
 - [ ] Capability matrix enforced: no AbuseIPDB call for a domain, no unsupported call for any type
 - [x] Per-provider timeout set to 5 s; typed timeout verified with a slow transport stub (28 Nov)
-- [ ] Total request budget (12 s) enforced; the request fails cleanly, never hangs
+- [x] Provider collection has a 12 s total budget and returns `TOTAL_BUDGET_EXCEEDED` (stubbed timeout test, 28 Nov; investigation persistence may still take additional time)
 - [x] 429 handled: recorded with status `RATE_LIMITED` and code `PROVIDER_RATE_LIMITED` (stubbed response test, 28 Nov)
 - [x] 401/403 handled: recorded as safe provider errors (`AUTH_FAILED` / `FORBIDDEN`), not a crash (stubbed tests, 28 Nov)
 - [x] 5xx handled: recorded, other provider still scored (stubbed two-provider collection, 28 Nov)
@@ -138,7 +138,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Usage guard blocks when the configured daily limit is reached; unavailable guard fails closed (stubbed tests, 28 Nov; see `tests/provider-cache.test.js`)
 - [x] `PARTIAL` status produced when a score exists and a provider is not `OK_WITH_DATA` (unit test, 28 Nov)
 - [x] `FAILED` status produced when no score is available (unit test, 28 Nov)
-- [ ] Raw payloads stored but never returned by the API
+- [ ] Raw payloads stored but never returned by the API (API projection test confirms raw fields are never returned; raw payload storage remains intentionally absent)
 - [x] Contract tests cover stubbed provider fixtures and all four IOC types; CI tests make no live provider calls (28 Nov)
 
 **Gate G2 (12 Dec, hard):** verify real responses and normalisation for the initial providers and decide whether OTX is viable for the planned workflow.
