@@ -4,6 +4,7 @@ import type { ProviderProfile, ProviderSignal } from "../scoring/risk.js";
 import { MockProvider } from "./mock.js";
 import { OtxProvider } from "./otx.js";
 import { VirusTotalProvider } from "./virustotal.js";
+import { fetchWithProviderCache } from "./cache.js";
 import type { ProviderResult, ThreatProvider } from "./types.js";
 
 export interface Collection {
@@ -95,7 +96,9 @@ export async function collectLiveEvidence(
   profile: ProviderProfile,
 ): Promise<Collection> {
   const providers = liveProviders(ioc, profile);
-  const settled = await Promise.allSettled(providers.map((provider) => provider.fetch(ioc)));
+  const settled = await Promise.allSettled(
+    providers.map((provider) => fetchWithProviderCache(provider, ioc)),
+  );
   const results = settled.map((outcome, index) => {
     if (outcome.status === "fulfilled") return outcome.value;
     return adapterFailure(providers[index]!);
