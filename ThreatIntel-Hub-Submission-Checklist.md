@@ -83,7 +83,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] ESLint and Prettier configured; lint and format checks pass (26 Nov)
 - [x] Node test runner configured; 8 focused tests pass (26 Nov)
 - [x] GitHub Actions CI configured to run build/type check, tests, lint, and format checks on pushes and pull requests; local equivalents pass (26 Nov)
-- [ ] First hosted CI run passes (pending because no Git remote is configured)
+- [x] First hosted CI run passes (28 Nov; GitHub shows a green success status on initial commit `28d00c7`)
 - [x] `.env.example` lists variable names only, with no values; includes `SESSION_SECRET`
 - [x] Config module validates required environment variables, including `SESSION_SECRET`, at startup
 - [x] Prisma schema defines the six planned tables
@@ -109,7 +109,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Error handler returns problem+json with a code and no stack trace (verified 26 Nov using an unauthenticated Fastify injection: HTTP 401, `application/problem+json`, safe `UNAUTHENTICATED` response, no stack trace)
 - [x] Unit tests cover validation and normalisation edge cases (26 Nov)
 
-**Gate G1 status (26 Nov): PASS.** The migration applied in isolated blank schemas, validation tests pass, and the owner-provided Neon DEMO end-to-end report confirms create/list/reopen/delete. Local build, type check, tests, lint, formatting, and dependency audit pass. The first hosted CI run remains pending until a Git remote is configured.
+**Gate G1 status (26 Nov): PASS.** The migration applied in isolated blank schemas, validation tests pass, and the owner-provided Neon DEMO end-to-end report confirms create/list/reopen/delete. Local build, type check, tests, lint, formatting, and dependency audit pass. The first hosted GitHub Actions run passed on 28 Nov for initial commit `28d00c7`.
 **Gate G1 (7 Dec):** migration applies cleanly, validation tests pass, mock end-to-end flow works.
 **If G1 fails:** drop optional scope immediately; simplify the UI plan.
 
