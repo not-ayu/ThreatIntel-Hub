@@ -1,6 +1,7 @@
 import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../db/prisma.js";
 import type { NormalizedIoc } from "../validation/ioc.js";
+import { reserveProviderCall } from "./usage.js";
 import type { ProviderResult, ThreatProvider } from "./types.js";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -40,6 +41,10 @@ export interface ProviderCacheStore {
   ): Promise<void>;
 }
 
+export interface ProviderUsageGuard {
+  reserve(providerKey: ProviderResult["provider"], now: Date): Promise<boolean>;
+}
+
 const prismaCacheStore: ProviderCacheStore = {
   async get(ioc, providerKey) {
     return prisma.providerCache.findUnique({
@@ -77,6 +82,8 @@ const prismaCacheStore: ProviderCacheStore = {
     });
   },
 };
+
+const prismaUsageGuard: ProviderUsageGuard = { reserve: reserveProviderCall };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -159,6 +166,7 @@ export async function fetchWithProviderCache(
   ioc: NormalizedIoc,
   store: ProviderCacheStore = prismaCacheStore,
   clock: () => Date = () => new Date(),
+  usageGuard: ProviderUsageGuard = prismaUsageGuard,
 ): Promise<ProviderResult> {
   const ttlMs = PROVIDER_TTL_MS[provider.key];
   if (!ttlMs) return provider.fetch(ioc);
@@ -171,6 +179,36 @@ export async function fetchWithProviderCache(
     // Cache availability must not prevent the provider lookup.
   }
   if (cached) return cached;
+
+  let reserved: boolean;
+  try {
+    reserved = await usageGuard.reserve(provider.key, clock());
+  } catch {
+    return {
+      provider: provider.key,
+      status: "PROVIDER_ERROR",
+      sourceMode: "LIVE",
+      fetchedAt: null,
+      latencyMs: null,
+      errorCode: "USAGE_GUARD_UNAVAILABLE",
+      signals: [],
+      attackIds: [],
+      attribution: "Provider usage could not be checked; no request was made.",
+    };
+  }
+  if (!reserved) {
+    return {
+      provider: provider.key,
+      status: "RATE_LIMITED",
+      sourceMode: "LIVE",
+      fetchedAt: null,
+      latencyMs: null,
+      errorCode: "DAILY_LIMIT_REACHED",
+      signals: [],
+      attackIds: [],
+      attribution: "The configured daily application call limit was reached; no request was made.",
+    };
+  }
 
   const result = await provider.fetch(ioc);
   try {

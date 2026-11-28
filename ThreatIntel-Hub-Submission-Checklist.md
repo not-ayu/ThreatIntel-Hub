@@ -134,8 +134,8 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Cache read/write implemented with per-provider TTL (VT 12 h; OTX 6 h; implementation in `5b136cf`, 28 Nov; see `docs/phase-2-provider-cache.md`)
 - [x] Cache hit verified to make zero additional provider calls (stubbed cache/provider unit test, 28 Nov; see `tests/provider-cache.test.js`)
 - [x] Cache maximum TTL enforced at 24 h (implementation in `5b136cf`; stubbed expiry tests pass, 28 Nov; see `tests/provider-cache.test.js`)
-- [ ] `provider_usage` counter incremented before each call
-- [ ] Usage guard blocks a call that would exceed the daily limit
+- [x] `provider_usage` counter reservation is implemented atomically before uncached VT/OTX calls; cache hits do not count (28 Nov; Neon counter integration check remains open)
+- [x] Usage guard blocks when the configured daily limit is reached; unavailable guard fails closed (stubbed tests, 28 Nov; see `tests/provider-cache.test.js`)
 - [ ] `PARTIAL` status produced when exactly one provider fails
 - [ ] `FAILED` status produced when both providers fail
 - [ ] Raw payloads stored but never returned by the API

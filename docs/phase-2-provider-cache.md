@@ -19,6 +19,20 @@ Stubbed checks in `tests/provider-cache.test.js` verify that a cache hit avoids
 an additional provider call, expired data triggers a fresh lookup, and data
 older than 24 hours is rejected even if its stored expiry is later. These
 checks use an in-memory store and make no external provider calls or Neon cache
-writes. A live Neon integration check remains pending. Daily provider usage
-limits and the pre-call usage guard are a separate Phase 2 item; the plan does
-not assign numeric daily limits.
+writes. A live Neon integration check remains pending.
+
+## Daily provider call guard
+
+On a cache miss, the LIVE collector atomically reserves one call in the
+`provider_usage` table before contacting VT or OTX. Counters use UTC calendar
+days, so concurrent requests cannot pass the same remaining slot. Cache hits
+do not consume the daily budget. If the guard is unavailable, the provider is
+not called; if the configured limit is reached, the provider result is marked
+`RATE_LIMITED` with `DAILY_LIMIT_REACHED`.
+
+Initial application safety caps are 400 VT calls and 100 OTX calls per UTC day.
+These are configurable with `VIRUSTOTAL_DAILY_REQUEST_LIMIT` and
+`OTX_DAILY_REQUEST_LIMIT`; the OTX value is an application cap, not a claim
+about OTX's undocumented provider quota. Stubbed tests verify that a denied or
+unavailable guard prevents a provider call. Verification against the actual
+Neon counter and concurrent database reservations remains pending.
