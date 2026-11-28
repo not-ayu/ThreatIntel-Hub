@@ -118,9 +118,9 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 ## 3. Phase 2 — Threat intelligence integrations (8–14 December)
 
 - [x] One end-to-end LIVE domain lookup confirmed by eye: `example.com` returned data from VT and OTX (26 Nov; evidence recorded in §1, LIVE provider smoke check)
-- [ ] One manual VirusTotal request made and the response saved to `docs/provider-shapes.md`
-- [ ] One manual OTX request made and the response saved to `docs/provider-shapes.md`
-- [ ] Actual field names recorded, replacing the v1.1 assumptions A1–A8
+- [x] One LIVE VirusTotal response shape captured for `example.com`; keys and full response are not recorded (`docs/provider-shapes.md`, 28 Nov)
+- [x] One LIVE OTX response shape captured for `example.com`; keys and full response are not recorded (`docs/provider-shapes.md`, 28 Nov)
+- [x] Actual VT and OTX field names recorded from observed responses (`docs/provider-shapes.md`, 28 Nov); remaining unsupported assumptions still require review at G2
 - [x] VirusTotal adapter returns `signals` for IP, domain, URL, and hash (stubbed fixture response tests, 28 Nov)
 - [x] OTX adapter returns `signals` and valid `attack_ids` for the same four types (stubbed fixture response tests, 28 Nov)
 - [ ] Normalisation is a pure function with unit tests on recorded fixtures
