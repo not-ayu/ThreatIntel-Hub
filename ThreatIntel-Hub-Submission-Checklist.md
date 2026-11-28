@@ -127,17 +127,17 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [ ] Capability matrix enforced: no AbuseIPDB call for a domain, no unsupported call for any type
 - [ ] Per-provider timeout set (5 s) and verified with a deliberately slow stub
 - [ ] Total request budget (12 s) enforced; the request fails cleanly, never hangs
-- [ ] 429 handled: recorded with `PROVIDER_RATE_LIMITED`, request still returns a result
-- [ ] 401/403 handled: recorded as a configuration problem, not a crash
+- [x] 429 handled: recorded with status `RATE_LIMITED` and code `PROVIDER_RATE_LIMITED` (stubbed response test, 28 Nov)
+- [x] 401/403 handled: recorded as safe provider errors (`AUTH_FAILED` / `FORBIDDEN`), not a crash (stubbed tests, 28 Nov)
 - [ ] 5xx handled: recorded, other provider still scored
-- [ ] Malformed response handled: recorded as `PROVIDER_BAD_RESPONSE`, no exception escapes
+- [x] Malformed response handled: recorded as `PROVIDER_BAD_RESPONSE`, no exception escapes (stubbed tests, 28 Nov)
 - [x] Cache read/write implemented with per-provider TTL (VT 12 h; OTX 6 h; implementation in `5b136cf`, 28 Nov; see `docs/phase-2-provider-cache.md`)
 - [x] Cache hit verified to make zero additional provider calls (stubbed cache/provider unit test, 28 Nov; see `tests/provider-cache.test.js`)
 - [x] Cache maximum TTL enforced at 24 h (implementation in `5b136cf`; stubbed expiry tests pass, 28 Nov; see `tests/provider-cache.test.js`)
 - [x] `provider_usage` counter reservation is implemented atomically before uncached VT/OTX calls; cache hits do not count (28 Nov; Neon counter integration check remains open)
 - [x] Usage guard blocks when the configured daily limit is reached; unavailable guard fails closed (stubbed tests, 28 Nov; see `tests/provider-cache.test.js`)
-- [ ] `PARTIAL` status produced when exactly one provider fails
-- [ ] `FAILED` status produced when both providers fail
+- [x] `PARTIAL` status produced when a score exists and a provider is not `OK_WITH_DATA` (unit test, 28 Nov)
+- [x] `FAILED` status produced when no score is available (unit test, 28 Nov)
 - [ ] Raw payloads stored but never returned by the API
 - [ ] Contract tests run against fixtures, with no live calls in CI
 

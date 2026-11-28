@@ -117,7 +117,7 @@ export class OtxProvider implements ThreatProvider {
         sourceMode: "LIVE",
         fetchedAt,
         latencyMs: response.latencyMs,
-        errorCode: "MALFORMED_RESPONSE",
+        errorCode: "PROVIDER_BAD_RESPONSE",
         signals: [],
         attackIds: [],
         attribution: ATTRIBUTION,

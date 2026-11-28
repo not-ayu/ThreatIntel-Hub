@@ -98,7 +98,7 @@ export async function fetchJson(
         ok: false,
         kind: "MALFORMED",
         status: response.status,
-        errorCode: "MALFORMED_RESPONSE",
+        errorCode: "PROVIDER_BAD_RESPONSE",
         latencyMs,
       };
     }

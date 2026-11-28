@@ -55,10 +55,10 @@ export function failureResult(
       return { ...base, status: "PROVIDER_ERROR", errorCode: "NETWORK_ERROR" };
     case "MALFORMED":
     case "TOO_LARGE":
-      return { ...base, status: "PROVIDER_ERROR", errorCode: "MALFORMED_RESPONSE" };
+      return { ...base, status: "PROVIDER_ERROR", errorCode: "PROVIDER_BAD_RESPONSE" };
     case "HTTP":
       if (failure.status === 429) {
-        return { ...base, status: "RATE_LIMITED", errorCode: "RATE_LIMITED" };
+        return { ...base, status: "RATE_LIMITED", errorCode: "PROVIDER_RATE_LIMITED" };
       }
       return { ...base, status: "PROVIDER_ERROR", errorCode: failure.errorCode };
   }

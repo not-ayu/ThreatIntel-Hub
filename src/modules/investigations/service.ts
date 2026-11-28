@@ -5,6 +5,7 @@ import { mapAssertedTechniques, ATTACK_VERSION } from "../attack/techniques.js";
 import { collectEvidence } from "../providers/collect.js";
 import { scoreRisk } from "../scoring/risk.js";
 import { normalizeIoc } from "../validation/ioc.js";
+import { determineInvestigationStatus } from "./status.js";
 import type { ProviderProfile } from "../scoring/risk.js";
 
 export const providerProfile: ProviderProfile = env.PROVIDER_PROFILE;
@@ -27,12 +28,10 @@ export async function createInvestigation(rawIoc: string) {
   const assertedAt = new Date().toISOString();
   const attackMappings =
     providerProfile === "INITIAL" ? mapAssertedTechniques(collection.attackIds, assertedAt) : [];
-  const status =
-    assessment.score === null
-      ? "FAILED"
-      : collection.results.some((result) => result.status !== "OK_WITH_DATA")
-        ? "PARTIAL"
-        : "COMPLETE";
+  const status = determineInvestigationStatus(
+    assessment.score,
+    collection.results.map((result) => result.status),
+  );
 
   const saved = await prisma.investigation.create({
     data: {
