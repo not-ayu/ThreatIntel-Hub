@@ -37,7 +37,7 @@ test("429 and authorization failures become safe provider statuses", async () =>
     [403, "PROVIDER_ERROR", "FORBIDDEN"],
   ]) {
     const result = await withStubbedFetch(
-      new Response("private provider error body", { status: statusCode }),
+      new globalThis.Response("private provider error body", { status: statusCode }),
       () => new VirusTotalProvider("dummy-key").fetch(indicators.IP),
     );
     assert.equal(result.status, expectedStatus);
@@ -47,27 +47,29 @@ test("429 and authorization failures become safe provider statuses", async () =>
 });
 
 test("provider 5xx and malformed responses are recorded without escaping", async () => {
-  const serverError = await withStubbedFetch(new Response("", { status: 503 }), () =>
+  const serverError = await withStubbedFetch(new globalThis.Response("", { status: 503 }), () =>
     new OtxProvider("dummy-key").fetch(indicators.DOMAIN),
   );
   assert.equal(serverError.status, "PROVIDER_ERROR");
   assert.equal(serverError.errorCode, "SERVER_ERROR");
 
-  const malformedJson = await withStubbedFetch(new Response("{not-json", { status: 200 }), () =>
-    new VirusTotalProvider("dummy-key").fetch(indicators.SHA256),
+  const malformedJson = await withStubbedFetch(
+    new globalThis.Response("{not-json", { status: 200 }),
+    () => new VirusTotalProvider("dummy-key").fetch(indicators.SHA256),
   );
   assert.equal(malformedJson.status, "PROVIDER_ERROR");
   assert.equal(malformedJson.errorCode, "PROVIDER_BAD_RESPONSE");
 
-  const malformedShape = await withStubbedFetch(Response.json({ data: { attributes: {} } }), () =>
-    new VirusTotalProvider("dummy-key").fetch(indicators.URL),
+  const malformedShape = await withStubbedFetch(
+    globalThis.Response.json({ data: { attributes: {} } }),
+    () => new VirusTotalProvider("dummy-key").fetch(indicators.URL),
   );
   assert.equal(malformedShape.status, "PROVIDER_ERROR");
   assert.equal(malformedShape.errorCode, "PROVIDER_BAD_RESPONSE");
 });
 
 test("404 is represented as no provider data, not a clean finding", async () => {
-  const result = await withStubbedFetch(new Response("", { status: 404 }), () =>
+  const result = await withStubbedFetch(new globalThis.Response("", { status: 404 }), () =>
     new OtxProvider("dummy-key").fetch(indicators.SHA256),
   );
 
