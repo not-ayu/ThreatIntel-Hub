@@ -86,18 +86,15 @@ function adapterFailure(provider: ThreatProvider): ProviderResult {
   };
 }
 
-/**
- * Live collection. Providers run in parallel, each with its own 5 s timeout,
- * so the worst case stays inside the 12 s request budget. One provider failing
- * yields a partial result; it never yields fixture data.
- */
-export async function collectLiveEvidence(
+type ProviderFetcher = (provider: ThreatProvider, ioc: NormalizedIoc) => Promise<ProviderResult>;
+
+export async function collectProviderResults(
+  providers: ThreatProvider[],
   ioc: NormalizedIoc,
-  profile: ProviderProfile,
+  fetchProvider: ProviderFetcher = fetchWithProviderCache,
 ): Promise<Collection> {
-  const providers = liveProviders(ioc, profile);
   const settled = await Promise.allSettled(
-    providers.map((provider) => fetchWithProviderCache(provider, ioc)),
+    providers.map((provider) => fetchProvider(provider, ioc)),
   );
   const results = settled.map((outcome, index) => {
     if (outcome.status === "fulfilled") return outcome.value;
@@ -108,6 +105,18 @@ export async function collectLiveEvidence(
     signals: results.flatMap((result) => result.signals),
     attackIds: results.flatMap((result) => result.attackIds),
   };
+}
+
+/**
+ * Live collection. Providers run in parallel, each with its own 5 s timeout,
+ * so the worst case stays inside the 12 s request budget. One provider failing
+ * yields a partial result; it never yields fixture data.
+ */
+export async function collectLiveEvidence(
+  ioc: NormalizedIoc,
+  profile: ProviderProfile,
+): Promise<Collection> {
+  return collectProviderResults(liveProviders(ioc, profile), ioc);
 }
 
 export async function collectEvidence(

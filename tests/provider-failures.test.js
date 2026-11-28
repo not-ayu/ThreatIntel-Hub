@@ -12,10 +12,18 @@ const [{ VirusTotalProvider }, { OtxProvider }, { determineInvestigationStatus }
     import("../src/modules/providers/otx.ts"),
     import("../src/modules/investigations/status.ts"),
   ]);
+const [{ fetchJson }, { collectProviderResults }, { scoreRisk }, { normalizeIoc }] =
+  await Promise.all([
+    import("../src/modules/providers/http.ts"),
+    import("../src/modules/providers/collect.ts"),
+    import("../src/modules/scoring/risk.ts"),
+    import("../src/modules/validation/ioc.ts"),
+  ]);
 
 async function withStubbedFetch(response, action) {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () => response;
+  globalThis.fetch = async (...args) =>
+    typeof response === "function" ? response(...args) : response;
   try {
     return await action();
   } finally {
@@ -82,4 +90,129 @@ test("investigation status is PARTIAL for one usable source and FAILED with no s
   assert.equal(determineInvestigationStatus(42, ["OK_WITH_DATA", "RATE_LIMITED"]), "PARTIAL");
   assert.equal(determineInvestigationStatus(null, ["PROVIDER_ERROR", "TIMEOUT"]), "FAILED");
   assert.equal(determineInvestigationStatus(0, ["OK_WITH_DATA", "OK_WITH_DATA"]), "COMPLETE");
+});
+
+test("VT and OTX fixtures normalize successfully for all four IOC types", async () => {
+  const inputs = [
+    [
+      "8.8.8.8",
+      "https://www.virustotal.com/api/v3/ip_addresses/8.8.8.8",
+      "https://otx.alienvault.com/api/v1/indicators/IPv4/8.8.8.8/general",
+    ],
+    [
+      "Example.COM",
+      "https://www.virustotal.com/api/v3/domains/example.com",
+      "https://otx.alienvault.com/api/v1/indicators/domain/example.com/general",
+    ],
+    [
+      "https://example.com/path",
+      "https://www.virustotal.com/api/v3/urls/aHR0cHM6Ly9leGFtcGxlLmNvbS9wYXRo",
+      "https://otx.alienvault.com/api/v1/indicators/url/https%3A%2F%2Fexample.com%2Fpath/general",
+    ],
+    [
+      "a".repeat(64),
+      `https://www.virustotal.com/api/v3/files/${"a".repeat(64)}`,
+      `https://otx.alienvault.com/api/v1/indicators/file/${"a".repeat(64)}/general`,
+    ],
+  ];
+  const vtFixture = {
+    data: {
+      attributes: {
+        last_analysis_stats: { malicious: 2, suspicious: 1, harmless: 15, undetected: 32 },
+        last_analysis_date: 1_700_000_000,
+      },
+    },
+  };
+  const otxFixture = {
+    pulse_info: {
+      count: 4,
+      pulses: [
+        { attack_ids: ["T1566", { id: "T1071.001" }, "bad-id"], modified: "2026-11-20T10:00:00Z" },
+      ],
+    },
+  };
+
+  for (const [value, expectedVtUrl, expectedOtxUrl] of inputs) {
+    const ioc = normalizeIoc(value);
+    let vtRequest;
+    const vt = await withStubbedFetch(
+      (url, options) => {
+        vtRequest = { url, headers: options.headers };
+        return globalThis.Response.json(vtFixture);
+      },
+      () => new VirusTotalProvider("dummy-vt-key").fetch(ioc),
+    );
+    assert.equal(vtRequest.url, expectedVtUrl);
+    assert.equal(vtRequest.headers["x-apikey"], "dummy-vt-key");
+    assert.equal(vt.status, "OK_WITH_DATA");
+    assert.equal(vt.signals[0].key, "vt_detection_ratio");
+    assert.equal(vt.signals[0].value, 0.05);
+
+    let otxRequest;
+    const otx = await withStubbedFetch(
+      (url, options) => {
+        otxRequest = { url, headers: options.headers };
+        return globalThis.Response.json(otxFixture);
+      },
+      () => new OtxProvider("dummy-otx-key").fetch(ioc),
+    );
+    assert.equal(otxRequest.url, expectedOtxUrl);
+    assert.equal(otxRequest.headers["X-OTX-API-KEY"], "dummy-otx-key");
+    assert.equal(otx.status, "OK_WITH_DATA");
+    assert.equal(otx.signals[0].key, "otx_pulse_pressure");
+    assert.deepEqual(otx.attackIds.sort(), ["T1071.001", "T1566"]);
+  }
+});
+
+test("request timeout becomes a typed result", async () => {
+  const result = await withStubbedFetch(
+    (_url, { signal }) =>
+      new Promise((_resolve, reject) => {
+        signal.addEventListener(
+          "abort",
+          () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })),
+          { once: true },
+        );
+      }),
+    () => fetchJson("https://provider.test/lookup", {}, 20),
+  );
+
+  assert.equal(result.ok, false);
+  assert.equal(result.kind, "TIMEOUT");
+  assert.equal(result.errorCode, "TIMEOUT");
+});
+
+test("one provider's 5xx failure preserves the other provider's score", async () => {
+  const ioc = normalizeIoc("example.com");
+  const providers = [new VirusTotalProvider("dummy-vt-key"), new OtxProvider("dummy-otx-key")];
+  const collection = await withStubbedFetch(
+    (url) =>
+      url.startsWith("https://www.virustotal.com/")
+        ? globalThis.Response.json({
+            data: {
+              attributes: {
+                last_analysis_stats: { malicious: 2, suspicious: 1, harmless: 15, undetected: 32 },
+              },
+            },
+          })
+        : new globalThis.Response("", { status: 503 }),
+    () =>
+      collectProviderResults(providers, ioc, (provider, normalizedIoc) =>
+        provider.fetch(normalizedIoc),
+      ),
+  );
+  const assessment = scoreRisk(ioc.type, "INITIAL", collection.signals);
+
+  assert.deepEqual(
+    collection.results.map((result) => result.status),
+    ["OK_WITH_DATA", "PROVIDER_ERROR"],
+  );
+  assert.equal(assessment.score, 5);
+  assert.equal(
+    determineInvestigationStatus(
+      assessment.score,
+      collection.results.map((r) => r.status),
+    ),
+    "PARTIAL",
+  );
 });

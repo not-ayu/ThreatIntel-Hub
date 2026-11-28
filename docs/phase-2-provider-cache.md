@@ -39,10 +39,13 @@ Neon counter and concurrent database reservations remains pending.
 
 ## Provider failure handling
 
-Stubbed adapter checks in `tests/provider-failures.test.js` cover 429,
-401/403, 5xx, malformed JSON and malformed provider shapes, plus 404 as
-`OK_NO_DATA` rather than a clean finding. The adapters return typed statuses
-and safe error codes without exposing response bodies. Investigation status
-checks cover `PARTIAL` when a score exists but at least one provider is not
-`OK_WITH_DATA`, and `FAILED` when no score is available. The full two-provider
-failure path and real-provider response shapes remain to be validated.
+Stubbed adapter checks in `tests/provider-failures.test.js` cover all four IOC
+types for VT and OTX, including endpoint paths, normalized signal fields, and
+OTX ATT&CK IDs. They also cover 429, 401/403, 5xx, malformed JSON and malformed
+provider shapes, plus 404 as `OK_NO_DATA` rather than a clean finding. The
+transport timeout is exercised with a deliberately slow stub; another test
+confirms a 5xx from one provider does not discard the other provider's score.
+Investigation status checks cover `PARTIAL` when a score exists but at least
+one provider is not `OK_WITH_DATA`, and `FAILED` when no score is available.
+All these tests use synthetic fixtures and make no live calls. Manual provider
+response capture and real-provider shape validation remain open.

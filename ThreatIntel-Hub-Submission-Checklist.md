@@ -121,15 +121,15 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [ ] One manual VirusTotal request made and the response saved to `docs/provider-shapes.md`
 - [ ] One manual OTX request made and the response saved to `docs/provider-shapes.md`
 - [ ] Actual field names recorded, replacing the v1.1 assumptions A1–A8
-- [ ] VirusTotal adapter returns `signals` for IP, domain, URL, and hash
-- [ ] OTX adapter returns `signals` and any `attack_ids` for the same four types
+- [x] VirusTotal adapter returns `signals` for IP, domain, URL, and hash (stubbed fixture response tests, 28 Nov)
+- [x] OTX adapter returns `signals` and valid `attack_ids` for the same four types (stubbed fixture response tests, 28 Nov)
 - [ ] Normalisation is a pure function with unit tests on recorded fixtures
 - [ ] Capability matrix enforced: no AbuseIPDB call for a domain, no unsupported call for any type
-- [ ] Per-provider timeout set (5 s) and verified with a deliberately slow stub
+- [x] Per-provider timeout set to 5 s; typed timeout verified with a slow transport stub (28 Nov)
 - [ ] Total request budget (12 s) enforced; the request fails cleanly, never hangs
 - [x] 429 handled: recorded with status `RATE_LIMITED` and code `PROVIDER_RATE_LIMITED` (stubbed response test, 28 Nov)
 - [x] 401/403 handled: recorded as safe provider errors (`AUTH_FAILED` / `FORBIDDEN`), not a crash (stubbed tests, 28 Nov)
-- [ ] 5xx handled: recorded, other provider still scored
+- [x] 5xx handled: recorded, other provider still scored (stubbed two-provider collection, 28 Nov)
 - [x] Malformed response handled: recorded as `PROVIDER_BAD_RESPONSE`, no exception escapes (stubbed tests, 28 Nov)
 - [x] Cache read/write implemented with per-provider TTL (VT 12 h; OTX 6 h; implementation in `5b136cf`, 28 Nov; see `docs/phase-2-provider-cache.md`)
 - [x] Cache hit verified to make zero additional provider calls (stubbed cache/provider unit test, 28 Nov; see `tests/provider-cache.test.js`)
@@ -139,7 +139,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] `PARTIAL` status produced when a score exists and a provider is not `OK_WITH_DATA` (unit test, 28 Nov)
 - [x] `FAILED` status produced when no score is available (unit test, 28 Nov)
 - [ ] Raw payloads stored but never returned by the API
-- [ ] Contract tests run against fixtures, with no live calls in CI
+- [x] Contract tests cover stubbed provider fixtures and all four IOC types; CI tests make no live provider calls (28 Nov)
 
 **Gate G2 (12 Dec, hard):** verify real responses and normalisation for the initial providers and decide whether OTX is viable for the planned workflow.
 **If OTX is not viable at G2:** swap OTX for AbuseIPDB (IP only), switch ATT&CK to the curated heuristic table, update type-specific acceptance checks to reflect the reduced provider coverage, and record the limitation. Do not keep claiming two-source domain, URL, or hash coverage.
