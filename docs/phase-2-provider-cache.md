@@ -15,6 +15,10 @@ cache stores the normalized result used by the application; it does not store
 the providers' raw response bodies. DEMO fixtures and the gated AbuseIPDB
 fallback bypass the cache.
 
-Runtime checks for a cache hit making zero provider calls and for expiry are
-still pending. Daily provider usage limits and the pre-call usage guard are a
-separate Phase 2 item; the plan does not assign numeric daily limits.
+Stubbed checks in `tests/provider-cache.test.js` verify that a cache hit avoids
+an additional provider call, expired data triggers a fresh lookup, and data
+older than 24 hours is rejected even if its stored expiry is later. These
+checks use an in-memory store and make no external provider calls or Neon cache
+writes. A live Neon integration check remains pending. Daily provider usage
+limits and the pre-call usage guard are a separate Phase 2 item; the plan does
+not assign numeric daily limits.

@@ -21,6 +21,63 @@ const PROVIDER_STATUSES = new Set([
   "PROVIDER_ERROR",
 ]);
 
+interface CacheRow {
+  id: string;
+  payload: unknown;
+  fetchedAt: Date;
+  expiresAt: Date;
+}
+
+export interface ProviderCacheStore {
+  get(ioc: NormalizedIoc, providerKey: ProviderResult["provider"]): Promise<CacheRow | null>;
+  delete(id: string): Promise<void>;
+  set(
+    ioc: NormalizedIoc,
+    providerKey: ProviderResult["provider"],
+    payload: unknown,
+    fetchedAt: Date,
+    expiresAt: Date,
+  ): Promise<void>;
+}
+
+const prismaCacheStore: ProviderCacheStore = {
+  async get(ioc, providerKey) {
+    return prisma.providerCache.findUnique({
+      where: {
+        iocType_iocNormalised_providerKey: {
+          iocType: ioc.type,
+          iocNormalised: ioc.value,
+          providerKey,
+        },
+      },
+      select: { id: true, payload: true, fetchedAt: true, expiresAt: true },
+    });
+  },
+  async delete(id) {
+    await prisma.providerCache.deleteMany({ where: { id } });
+  },
+  async set(ioc, providerKey, payload, fetchedAt, expiresAt) {
+    await prisma.providerCache.upsert({
+      where: {
+        iocType_iocNormalised_providerKey: {
+          iocType: ioc.type,
+          iocNormalised: ioc.value,
+          providerKey,
+        },
+      },
+      create: {
+        iocType: ioc.type,
+        iocNormalised: ioc.value,
+        providerKey,
+        payload: payload as Prisma.InputJsonValue,
+        fetchedAt,
+        expiresAt,
+      },
+      update: { payload: payload as Prisma.InputJsonValue, fetchedAt, expiresAt },
+    });
+  },
+};
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -52,35 +109,29 @@ function decodeCachedResult(
 }
 
 async function readCache(
+  store: ProviderCacheStore,
   ioc: NormalizedIoc,
   providerKey: ProviderResult["provider"],
   now: Date,
 ): Promise<ProviderResult | null> {
-  const row = await prisma.providerCache.findUnique({
-    where: {
-      iocType_iocNormalised_providerKey: {
-        iocType: ioc.type,
-        iocNormalised: ioc.value,
-        providerKey,
-      },
-    },
-  });
+  const row = await store.get(ioc, providerKey);
   if (!row) return null;
 
   const hardExpiry = new Date(row.fetchedAt.getTime() + MAX_TTL_MS);
   if (row.expiresAt <= now || hardExpiry <= now) {
-    await prisma.providerCache.deleteMany({ where: { id: row.id } });
+    await store.delete(row.id);
     return null;
   }
 
   const result = decodeCachedResult(row.payload, providerKey);
   if (!result) {
-    await prisma.providerCache.deleteMany({ where: { id: row.id } });
+    await store.delete(row.id);
   }
   return result;
 }
 
 async function writeCache(
+  store: ProviderCacheStore,
   ioc: NormalizedIoc,
   result: ProviderResult,
   ttlMs: number,
@@ -94,26 +145,8 @@ async function writeCache(
   const expiresAt = new Date(
     Math.min(fetchedAt.getTime() + ttlMs, fetchedAt.getTime() + MAX_TTL_MS),
   );
-  const payload = JSON.parse(JSON.stringify(result)) as Prisma.InputJsonValue;
-
-  await prisma.providerCache.upsert({
-    where: {
-      iocType_iocNormalised_providerKey: {
-        iocType: ioc.type,
-        iocNormalised: ioc.value,
-        providerKey: result.provider,
-      },
-    },
-    create: {
-      iocType: ioc.type,
-      iocNormalised: ioc.value,
-      providerKey: result.provider,
-      payload,
-      fetchedAt,
-      expiresAt,
-    },
-    update: { payload, fetchedAt, expiresAt },
-  });
+  const payload = JSON.parse(JSON.stringify(result)) as unknown;
+  await store.set(ioc, result.provider, payload, fetchedAt, expiresAt);
 }
 
 /**
@@ -124,14 +157,16 @@ async function writeCache(
 export async function fetchWithProviderCache(
   provider: ThreatProvider,
   ioc: NormalizedIoc,
+  store: ProviderCacheStore = prismaCacheStore,
+  clock: () => Date = () => new Date(),
 ): Promise<ProviderResult> {
   const ttlMs = PROVIDER_TTL_MS[provider.key];
   if (!ttlMs) return provider.fetch(ioc);
 
-  const now = new Date();
+  const now = clock();
   let cached: ProviderResult | null = null;
   try {
-    cached = await readCache(ioc, provider.key, now);
+    cached = await readCache(store, ioc, provider.key, now);
   } catch {
     // Cache availability must not prevent the provider lookup.
   }
@@ -139,7 +174,7 @@ export async function fetchWithProviderCache(
 
   const result = await provider.fetch(ioc);
   try {
-    await writeCache(ioc, result, Math.min(ttlMs, MAX_TTL_MS));
+    await writeCache(store, ioc, result, Math.min(ttlMs, MAX_TTL_MS));
   } catch {
     // A cache write failure must not discard fresh provider evidence.
   }

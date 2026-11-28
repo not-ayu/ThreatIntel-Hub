@@ -132,8 +132,8 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [ ] 5xx handled: recorded, other provider still scored
 - [ ] Malformed response handled: recorded as `PROVIDER_BAD_RESPONSE`, no exception escapes
 - [x] Cache read/write implemented with per-provider TTL (VT 12 h; OTX 6 h; implementation in `5b136cf`, 28 Nov; see `docs/phase-2-provider-cache.md`)
-- [ ] Cache hit verified to make zero provider calls
-- [x] Cache maximum TTL enforced at 24 h in cache expiry logic (implementation in `5b136cf`, 28 Nov; runtime expiry verification remains open)
+- [x] Cache hit verified to make zero additional provider calls (stubbed cache/provider unit test, 28 Nov; see `tests/provider-cache.test.js`)
+- [x] Cache maximum TTL enforced at 24 h (implementation in `5b136cf`; stubbed expiry tests pass, 28 Nov; see `tests/provider-cache.test.js`)
 - [ ] `provider_usage` counter incremented before each call
 - [ ] Usage guard blocks a call that would exceed the daily limit
 - [ ] `PARTIAL` status produced when exactly one provider fails
