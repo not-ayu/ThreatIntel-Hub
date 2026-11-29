@@ -63,6 +63,8 @@ export async function buildApp(): Promise<FastifyInstance> {
         objectSrc: ["'none'"],
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
+        fontSrc: ["'self'", "data:"],
+        imgSrc: ["'self'", "data:"],
       },
     },
     referrerPolicy: { policy: "no-referrer" },
