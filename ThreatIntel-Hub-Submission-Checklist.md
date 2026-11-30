@@ -174,9 +174,9 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] ATT&CK panel labelled "provider-asserted, not independently verified" (`public/app.js`, 30 Nov)
 - [x] Empty ATT&CK state displays an explicit no-assertion message (`public/app.js`, 30 Nov)
 
-**Database verification still pending:** run the ATT&CK seed on the intended Neon development branch, and verify deletion/cache preservation against an isolated test record. The unit tests above use injected in-memory stores and do not claim those Neon assertions.
+**Database verification passed (30 Nov, Neon development branch):** ATT&CK seed rerun kept `attack_techniques` at 38 rows; a cache sentinel remained after deleting a DEMO investigation and was then cleaned up (count 1 → 0).
 
-**Gate G3 (19 Dec):** create → collect → score → persist works over HTTP for all four IOC types.
+**Gate G3 — PASSED early (30 Nov):** in DEMO mode, one IPv4 (`185.220.101.1`), domain (`example.com`), URL (`https://example.com/`), and SHA-256 (EICAR test hash) each completed create → collect → score → persist over the app's HTTP flow; all four were found in history and reopened successfully.
 **If G3 fails:** drop filters, export, and dashboard counters; simplify the UI to three screens.
 
 ---
