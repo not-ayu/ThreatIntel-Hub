@@ -167,7 +167,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Delete leaves `provider_cache` untouched (Neon dev-branch check: sentinel row count stayed 1 after deleting a DEMO investigation; temporary row cleanup returned count to 0, 30 Nov)
 - [x] Delete writes an audit tombstone containing no IOC value (`tests/investigation-service.test.js`, injected-store contract test, 30 Nov)
 - [x] ATT&CK seed file created with 20–40 Enterprise techniques (`src/modules/attack/techniques.ts`, 38 curated records, 30 Nov)
-- [ ] Seed loaded into `attack_techniques` idempotently (in-memory upsert test passes; actual Neon load remains pending)
+- [x] Seed loaded into `attack_techniques` idempotently (Neon dev-branch seed run repeated; count remained 38, 30 Nov)
 - [x] Each seeded technique carries at least one tactic and a valid MITRE URL (`tests/attack.test.js`, 30 Nov)
 - [x] OTX `attack_ids` map to seeded techniques only; unknown IDs are dropped (`tests/attack.test.js`, 30 Nov)
 - [x] Maximum 10 techniques per investigation, deduplicated (`tests/attack.test.js`, 30 Nov)
