@@ -1108,18 +1108,33 @@ function renderInvestigation(data) {
         `Missing score signals: ${missing.join(", ")}. Missing data does not count as zero.`,
       ),
     );
-  const attack = resultCard("MITRE ATT&CK context", "");
+  const attack = resultCard(
+    "MITRE ATT&CK context",
+    "Provider-asserted · not independently verified",
+  );
   if (Array.isArray(data.attackMappings) && data.attackMappings.length) {
     for (const mapping of data.attackMappings) {
       const item = node("div", "attack-item");
       const name = node("span", "attack-name", mapping.name);
+      const details = [
+        ...(Array.isArray(mapping.tactics) ? mapping.tactics : []),
+        mapping.sourceRef ? `OTX pulse ${mapping.sourceRef}` : null,
+        mapping.confidence ? `Confidence ${mapping.confidence}` : null,
+      ].filter(Boolean);
       name.append(
         node(
           "small",
           "",
-          `${mapping.source} · ${mapping.assertedAt ? new Date(mapping.assertedAt).toLocaleDateString() : "asserted by provider"}`,
+          `${mapping.source} · ${mapping.assertedAt ? new Date(mapping.assertedAt).toLocaleDateString() : "asserted by provider"}${details.length ? ` · ${details.join(" · ")}` : ""}`,
         ),
       );
+      if (typeof mapping.url === "string" && mapping.url.startsWith("https://attack.mitre.org/")) {
+        const link = node("a", "attack-reference", "MITRE reference");
+        link.href = mapping.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        name.append(link);
+      }
       item.append(node("span", "attack-id", mapping.techniqueId), name);
       attack.append(item);
     }
@@ -1128,7 +1143,7 @@ function renderInvestigation(data) {
       empty(
         data.dataMode === "DEMO"
           ? "No technique mapping in this fixture."
-          : "No provider-asserted technique was returned.",
+          : "No ATT&CK techniques were asserted by the available providers.",
       ),
     );
   }

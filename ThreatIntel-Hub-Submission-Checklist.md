@@ -157,22 +157,24 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Confidence capped at MEDIUM below three sources (`tests/scoring.test.js`, 30 Nov)
 - [x] `PROVISIONAL` applied when coverage < 0.5 or confidence is LOW (low-coverage case tested 30 Nov)
 - [x] `CLEAN` requires coverage ≥ 0.5 and at least one source with data (`tests/scoring.test.js`, 30 Nov)
-- [ ] Explanation payload stored with signal, value, weight, contribution, provider
+- [x] Explanation payload stored with signal, value, weight, contribution, provider (`tests/investigation-service.test.js`, injected-store contract test, 30 Nov)
 - [x] Contributions sum to the score within rounding, asserted in a test (`tests/scoring.test.js`, 30 Nov)
-- [ ] `scoring_version` stored on every investigation
+- [x] `scoring_version` stored on every investigation (`tests/investigation-service.test.js`, injected-store contract test, 30 Nov)
 - [x] Identical input produces an identical score (`tests/scoring.test.js`, 30 Nov)
-- [ ] History list endpoint returns saved investigations, newest first
-- [ ] Detail endpoint reopens a stored investigation with identical results
-- [ ] Delete endpoint removes the investigation and its provider results
+- [x] History list orders saved investigations newest first (`tests/investigation-service.test.js`, query contract test, 30 Nov)
+- [x] Detail projection reopens the stored result without collecting evidence (`tests/investigation-service.test.js`, injected-store contract test, 30 Nov)
+- [x] Delete requests investigation removal; schema cascade removes provider results (`tests/investigation-service.test.js`; `prisma/schema.prisma`, 30 Nov)
 - [ ] Delete leaves `provider_cache` untouched (explicit database assertion)
-- [ ] Delete writes an audit tombstone containing no IOC value
-- [ ] ATT&CK seed file created with 20–40 Enterprise techniques
-- [ ] Seed loaded into `attack_techniques` idempotently
-- [ ] Each seeded technique carries at least one tactic and a valid MITRE URL
-- [ ] OTX `attack_ids` mapped to seeded techniques only; unknown IDs dropped
-- [ ] Maximum 10 techniques per investigation, deduplicated
-- [ ] ATT&CK panel labelled "provider-asserted, not independently verified"
-- [ ] Empty ATT&CK state displays an explicit "nothing asserted" message
+- [x] Delete writes an audit tombstone containing no IOC value (`tests/investigation-service.test.js`, injected-store contract test, 30 Nov)
+- [x] ATT&CK seed file created with 20–40 Enterprise techniques (`src/modules/attack/techniques.ts`, 38 curated records, 30 Nov)
+- [ ] Seed loaded into `attack_techniques` idempotently (in-memory upsert test passes; actual Neon load remains pending)
+- [x] Each seeded technique carries at least one tactic and a valid MITRE URL (`tests/attack.test.js`, 30 Nov)
+- [x] OTX `attack_ids` map to seeded techniques only; unknown IDs are dropped (`tests/attack.test.js`, 30 Nov)
+- [x] Maximum 10 techniques per investigation, deduplicated (`tests/attack.test.js`, 30 Nov)
+- [x] ATT&CK panel labelled "provider-asserted, not independently verified" (`public/app.js`, 30 Nov)
+- [x] Empty ATT&CK state displays an explicit no-assertion message (`public/app.js`, 30 Nov)
+
+**Database verification still pending:** run the ATT&CK seed on the intended Neon development branch, and verify deletion/cache preservation against an isolated test record. The unit tests above use injected in-memory stores and do not claim those Neon assertions.
 
 **Gate G3 (19 Dec):** create → collect → score → persist works over HTTP for all four IOC types.
 **If G3 fails:** drop filters, export, and dashboard counters; simplify the UI to three screens.

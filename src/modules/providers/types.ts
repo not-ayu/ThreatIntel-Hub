@@ -1,6 +1,11 @@
 import type { IocType, NormalizedIoc } from "../validation/ioc.js";
 import type { ProviderSignal } from "../scoring/risk.js";
 
+export interface ProviderAttackAssertion {
+  id: string;
+  sourceRef: string | null;
+}
+
 export type ProviderKey = ProviderSignal["provider"] | "mock";
 export type ProviderStatus =
   | "OK_WITH_DATA"
@@ -20,6 +25,7 @@ export interface ProviderResult {
   errorCode: string | null;
   signals: ProviderSignal[];
   attackIds: string[];
+  attackAssertions?: ProviderAttackAssertion[];
   attribution: string;
 }
 

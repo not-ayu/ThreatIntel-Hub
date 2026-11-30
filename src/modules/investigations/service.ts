@@ -21,19 +21,26 @@ function toJson(value: unknown): Prisma.InputJsonValue {
   return JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
 }
 
-export async function createInvestigation(rawIoc: string) {
+export async function createInvestigation(
+  rawIoc: string,
+  dependencies: { database?: typeof prisma; collector?: typeof collectEvidence } = {},
+) {
+  const database = dependencies.database ?? prisma;
+  const collector = dependencies.collector ?? collectEvidence;
   const ioc = normalizeIoc(rawIoc);
-  const collection = await collectEvidence(ioc, providerProfile);
+  const collection = await collector(ioc, providerProfile);
   const assessment = scoreRisk(ioc.type, providerProfile, collection.signals);
   const assertedAt = new Date().toISOString();
   const attackMappings =
-    providerProfile === "INITIAL" ? mapAssertedTechniques(collection.attackIds, assertedAt) : [];
+    providerProfile === "INITIAL"
+      ? mapAssertedTechniques(collection.attackAssertions, assertedAt)
+      : [];
   const status = determineInvestigationStatus(
     assessment.score,
     collection.results.map((result) => result.status),
   );
 
-  const saved = await prisma.investigation.create({
+  const saved = await database.investigation.create({
     data: {
       iocValue: rawIoc.trim(),
       iocNormalised: ioc.value,
@@ -140,8 +147,11 @@ export function presentInvestigation(
   };
 }
 
-export async function listInvestigations(options: { q?: string; limit: number; cursor?: string }) {
-  const rows = await prisma.investigation.findMany({
+export async function listInvestigations(
+  options: { q?: string; limit: number; cursor?: string },
+  database: typeof prisma = prisma,
+) {
+  const rows = await database.investigation.findMany({
     ...(options.q
       ? { where: { iocNormalised: { contains: options.q.trim().toLowerCase() } } }
       : {}),
@@ -156,8 +166,8 @@ export async function listInvestigations(options: { q?: string; limit: number; c
   return rows.map((row: InvestigationWithResults) => presentInvestigation(row));
 }
 
-export async function getInvestigation(id: string) {
-  const row = await prisma.investigation.findUnique({
+export async function getInvestigation(id: string, database: typeof prisma = prisma) {
+  const row = await database.investigation.findUnique({
     where: { id },
     include: { providerResults: true },
   });
@@ -165,12 +175,15 @@ export async function getInvestigation(id: string) {
   return presentInvestigation(row);
 }
 
-export async function deleteInvestigation(id: string): Promise<void> {
-  const row = await prisma.investigation.findUnique({ where: { id }, select: { id: true } });
+export async function deleteInvestigation(
+  id: string,
+  database: typeof prisma = prisma,
+): Promise<void> {
+  const row = await database.investigation.findUnique({ where: { id }, select: { id: true } });
   if (!row) throw new InvestigationNotFoundError();
-  await prisma.$transaction([
-    prisma.investigation.delete({ where: { id } }),
-    prisma.auditEvent.create({
+  await database.$transaction([
+    database.investigation.delete({ where: { id } }),
+    database.auditEvent.create({
       data: {
         action: "INVESTIGATION_DELETED",
         targetType: "INVESTIGATION",

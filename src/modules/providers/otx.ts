@@ -20,7 +20,7 @@ import type { NormalizedIoc } from "../validation/ioc.js";
 import type { ProviderSignal } from "../scoring/risk.js";
 import { fetchJson, PROVIDER_TIMEOUT_MS } from "./http.js";
 import { clamp01, failureResult, notConfiguredResult } from "./support.js";
-import type { ProviderResult, ThreatProvider } from "./types.js";
+import type { ProviderAttackAssertion, ProviderResult, ThreatProvider } from "./types.js";
 
 const OTX_BASE = "https://otx.alienvault.com/api/v1";
 const ATTRIBUTION = "AlienVault OTX API v1 - live provider data.";
@@ -46,6 +46,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 export interface OtxPulseSummary {
   pulseCount: number;
   attackIds: string[];
+  attackAssertions: ProviderAttackAssertion[];
   observedAt: string | null;
 }
 
@@ -60,7 +61,7 @@ export function normalizeOtxPulses(body: unknown): OtxPulseSummary | null {
       ? Math.floor(declared)
       : pulses.length;
 
-  const attackIds = new Set<string>();
+  const attackAssertions = new Map<string, ProviderAttackAssertion>();
   let latest: number | null = null;
 
   for (const entry of pulses) {
@@ -68,10 +69,15 @@ export function normalizeOtxPulses(body: unknown): OtxPulseSummary | null {
     if (!pulse) continue;
 
     const ids = pulse.attack_ids;
+    const pulseId = typeof pulse.id === "string" ? pulse.id : null;
+    const pulseName = typeof pulse.name === "string" ? pulse.name : null;
+    const sourceRef = pulseId ?? pulseName;
     if (Array.isArray(ids)) {
       for (const item of ids) {
         const id = typeof item === "string" ? item : asRecord(item)?.id;
-        if (typeof id === "string" && TECHNIQUE_ID.test(id)) attackIds.add(id);
+        if (typeof id === "string" && TECHNIQUE_ID.test(id) && !attackAssertions.has(id)) {
+          attackAssertions.set(id, { id, sourceRef });
+        }
       }
     }
 
@@ -84,7 +90,8 @@ export function normalizeOtxPulses(body: unknown): OtxPulseSummary | null {
 
   return {
     pulseCount,
-    attackIds: [...attackIds],
+    attackIds: [...attackAssertions.keys()],
+    attackAssertions: [...attackAssertions.values()],
     observedAt: latest === null ? null : new Date(latest).toISOString(),
   };
 }
@@ -120,6 +127,7 @@ export class OtxProvider implements ThreatProvider {
         errorCode: "PROVIDER_BAD_RESPONSE",
         signals: [],
         attackIds: [],
+        attackAssertions: [],
         attribution: ATTRIBUTION,
       };
     }
@@ -142,6 +150,7 @@ export class OtxProvider implements ThreatProvider {
       errorCode: null,
       signals: [signal],
       attackIds: summary.attackIds,
+      attackAssertions: summary.attackAssertions,
       attribution: ATTRIBUTION,
     };
   }

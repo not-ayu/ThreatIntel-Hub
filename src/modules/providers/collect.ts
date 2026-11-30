@@ -6,11 +6,13 @@ import { OtxProvider } from "./otx.js";
 import { VirusTotalProvider } from "./virustotal.js";
 import { fetchWithProviderCache } from "./cache.js";
 import type { ProviderResult, ThreatProvider } from "./types.js";
+import type { ProviderAttackAssertion } from "./types.js";
 
 export interface Collection {
   results: ProviderResult[];
   signals: ProviderSignal[];
   attackIds: string[];
+  attackAssertions: ProviderAttackAssertion[];
 }
 
 const DEMO_INITIAL = [new MockProvider("virustotal"), new MockProvider("otx")];
@@ -35,6 +37,10 @@ export async function collectDemoEvidence(
     results,
     signals: results.flatMap((result) => result.signals),
     attackIds: results.flatMap((result) => result.attackIds),
+    attackAssertions: results.flatMap(
+      (result) =>
+        result.attackAssertions ?? result.attackIds.map((id) => ({ id, sourceRef: null })),
+    ),
   };
 }
 
@@ -59,6 +65,7 @@ class GatedAbuseIpdbProvider implements ThreatProvider {
       errorCode: "FALLBACK_GATED",
       signals: [],
       attackIds: [],
+      attackAssertions: [],
       attribution: "AbuseIPDB fallback is gated to the 12 December decision point.",
     };
   }
@@ -82,6 +89,7 @@ function adapterFailure(provider: ThreatProvider): ProviderResult {
     errorCode: "ADAPTER_FAILURE",
     signals: [],
     attackIds: [],
+    attackAssertions: [],
     attribution: "Live adapter failed unexpectedly; no synthetic data was substituted.",
   };
 }
@@ -111,6 +119,7 @@ export async function collectProviderResults(
       })),
       signals: [],
       attackIds: [],
+      attackAssertions: [],
     };
   }
   const results = settled.map((outcome, index) => {
@@ -121,6 +130,10 @@ export async function collectProviderResults(
     results,
     signals: results.flatMap((result) => result.signals),
     attackIds: results.flatMap((result) => result.attackIds),
+    attackAssertions: results.flatMap(
+      (result) =>
+        result.attackAssertions ?? result.attackIds.map((id) => ({ id, sourceRef: null })),
+    ),
   };
 }
 

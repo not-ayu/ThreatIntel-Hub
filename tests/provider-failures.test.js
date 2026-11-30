@@ -139,7 +139,12 @@ test("VT and OTX fixtures normalize successfully for all four IOC types", async 
     pulse_info: {
       count: 4,
       pulses: [
-        { attack_ids: ["T1566", { id: "T1071.001" }, "bad-id"], modified: "2026-11-20T10:00:00Z" },
+        {
+          id: "pulse-123",
+          name: "Example pulse",
+          attack_ids: ["T1566", { id: "T1071.001" }, "bad-id"],
+          modified: "2026-11-20T10:00:00Z",
+        },
       ],
     },
   };
@@ -173,6 +178,10 @@ test("VT and OTX fixtures normalize successfully for all four IOC types", async 
     assert.equal(otx.status, "OK_WITH_DATA");
     assert.equal(otx.signals[0].key, "otx_pulse_pressure");
     assert.deepEqual(otx.attackIds.sort(), ["T1071.001", "T1566"]);
+    assert.deepEqual(otx.attackAssertions, [
+      { id: "T1566", sourceRef: "pulse-123" },
+      { id: "T1071.001", sourceRef: "pulse-123" },
+    ]);
   }
 });
 
@@ -318,6 +327,7 @@ test("pure normalizers accept the observed VT and OTX field shapes", () => {
   assert.deepEqual(otx, {
     pulseCount: 50,
     attackIds: [],
+    attackAssertions: [],
     observedAt: "2026-11-20T10:00:00.000Z",
   });
 });

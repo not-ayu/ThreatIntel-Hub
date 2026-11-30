@@ -8,7 +8,7 @@ import { z } from "zod";
 import { env } from "./config/env.js";
 import { prisma } from "./db/prisma.js";
 import { sendProblem } from "./http/problem.js";
-import { CURATED_TECHNIQUES } from "./modules/attack/techniques.js";
+import { ATTACK_VERSION, CURATED_TECHNIQUES } from "./modules/attack/techniques.js";
 import {
   clearSession,
   hasValidSession,
@@ -230,7 +230,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   );
 
   app.get("/api/techniques", { preHandler: [requireSession] }, async () => ({
-    version: "enterprise-17.1-curated",
+    version: ATTACK_VERSION,
     items: Object.values(CURATED_TECHNIQUES),
   }));
 
