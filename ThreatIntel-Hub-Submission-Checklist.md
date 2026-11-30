@@ -148,19 +148,19 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 
 ## 4. Phase 3 — Scoring, history, ATT&CK (15–19 December)
 
-- [ ] Signal definitions and weights held in one constant module
-- [ ] Score formula implemented with renormalisation over available signals
-- [ ] One-signal case verified: the available signal carries the full weight
-- [ ] No-signal case returns `null` score and `UNKNOWN` verdict
-- [ ] Band boundaries tested at 19/20, 39/40, 59/60, 79/80
-- [ ] Confidence computed from coverage, agreement, and source quality
-- [ ] Confidence capped at MEDIUM below three sources
-- [ ] `PROVISIONAL` applied when coverage < 0.5 or confidence is LOW
-- [ ] `CLEAN` requires coverage ≥ 0.5 and at least one source with data
+- [x] Signal definitions and weights held in one constant module (`src/modules/scoring/constants.ts`, verified 30 Nov)
+- [x] Score formula implemented with renormalisation over available signals (unit-tested 30 Nov)
+- [x] One-signal case verified: the available signal carries the full weight (`tests/scoring.test.js`, 30 Nov)
+- [x] No-signal case returns `null` score and `UNKNOWN` verdict (`tests/scoring.test.js`, 30 Nov)
+- [x] Band boundaries tested at 19/20, 39/40, 59/60, 79/80 (`tests/scoring.test.js`, 30 Nov)
+- [x] Confidence computed from coverage, agreement, and source quality (`tests/scoring.test.js`, 30 Nov)
+- [x] Confidence capped at MEDIUM below three sources (`tests/scoring.test.js`, 30 Nov)
+- [x] `PROVISIONAL` applied when coverage < 0.5 or confidence is LOW (low-coverage case tested 30 Nov)
+- [x] `CLEAN` requires coverage ≥ 0.5 and at least one source with data (`tests/scoring.test.js`, 30 Nov)
 - [ ] Explanation payload stored with signal, value, weight, contribution, provider
-- [ ] Contributions sum to the score within rounding, asserted in a test
+- [x] Contributions sum to the score within rounding, asserted in a test (`tests/scoring.test.js`, 30 Nov)
 - [ ] `scoring_version` stored on every investigation
-- [ ] Identical input produces an identical score (determinism test)
+- [x] Identical input produces an identical score (`tests/scoring.test.js`, 30 Nov)
 - [ ] History list endpoint returns saved investigations, newest first
 - [ ] Detail endpoint reopens a stored investigation with identical results
 - [ ] Delete endpoint removes the investigation and its provider results

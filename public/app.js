@@ -1,13 +1,31 @@
 const el = (id) => document.getElementById(id);
 const state = {
-  mode: "DEMO", historyQuery: "", currentView: "investigate",
-  records: [], details: new Map(), days: 14, filter: null, current: null,
-  dataRun: 0, historyRun: 0, openRun: 0, session: 0, loading: false,
+  mode: "DEMO",
+  historyQuery: "",
+  currentView: "investigate",
+  records: [],
+  details: new Map(),
+  days: 14,
+  filter: null,
+  current: null,
+  dataRun: 0,
+  historyRun: 0,
+  openRun: 0,
+  session: 0,
+  loading: false,
 };
 const providerNames = { virustotal: "VirusTotal", otx: "AlienVault OTX", abuseipdb: "AbuseIPDB" };
 const COLORS = {
-  ink: "#141416", mute: "#5c5c63", line: "#e4e4e8", orange: "#d97757", blue: "#3f66e8",
-  sky: "#38bdf8", grey: "#c9c9cf", green: "#2f9e6e", amber: "#e5a128", red: "#d6455d",
+  ink: "#141416",
+  mute: "#5c5c63",
+  line: "#e4e4e8",
+  orange: "#d97757",
+  blue: "#3f66e8",
+  sky: "#38bdf8",
+  grey: "#c9c9cf",
+  green: "#2f9e6e",
+  amber: "#e5a128",
+  red: "#d6455d",
 };
 const DAY = 86400000;
 const THEME_STORAGE_KEY = "threatintel-theme";
@@ -23,10 +41,9 @@ function applyTheme(theme, persist = false, animate = true) {
     themeTransitionTimer = window.setTimeout(() => root.classList.remove("theme-transition"), 280);
   }
   root.dataset.theme = nextTheme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute(
-    "content",
-    nextTheme === "dark" ? "#100d0a" : "#f4f4f5",
-  );
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", nextTheme === "dark" ? "#100d0a" : "#f4f4f5");
   for (const id of ["theme-toggle", "theme-toggle-login"]) {
     const toggle = el(id);
     if (!toggle) continue;
@@ -86,7 +103,12 @@ function svg(tag, attrs = {}, ...children) {
 }
 
 function chart(width, height, label, className = "chart") {
-  return svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label, class: className });
+  return svg("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    role: "img",
+    "aria-label": label,
+    class: className,
+  });
 }
 
 function button(text, className, onClick) {
@@ -114,7 +136,10 @@ const isHigh = (item) => item.band === "HIGH_RISK" || item.band === "CRITICAL";
 const isSuspicious = (item) => item.band === "SUSPICIOUS";
 const isPartial = (item) => item.status === "PARTIAL" || item.status === "FAILED";
 // A partial lookup is never counted as clean.
-const isClean = (item) => (item.band === "CLEAN" || item.band === "LOW_RISK") && !isPartial(item) && item.verdict !== "UNKNOWN";
+const isClean = (item) =>
+  (item.band === "CLEAN" || item.band === "LOW_RISK") &&
+  !isPartial(item) &&
+  item.verdict !== "UNKNOWN";
 
 function bandColor(band) {
   if (band === "CLEAN" || band === "LOW_RISK") return COLORS.green;
@@ -142,9 +167,24 @@ function resetWorkspace() {
   state.loading = false;
   el("history-search").value = "";
   el("ioc-input").value = "";
-  for (const id of ["recent-list", "history-list", "summary-cards", "stat-cards", "total-card", "insight-card",
-    "diverge-chart", "type-chart", "response-chart", "flow-chart", "rhythm-chart", "provider-chart",
-    "context-chart", "streak-chart", "streak-stats"]) el(id).replaceChildren();
+  for (const id of [
+    "recent-list",
+    "history-list",
+    "summary-cards",
+    "stat-cards",
+    "total-card",
+    "insight-card",
+    "diverge-chart",
+    "type-chart",
+    "response-chart",
+    "flow-chart",
+    "rhythm-chart",
+    "provider-chart",
+    "context-chart",
+    "streak-chart",
+    "streak-stats",
+  ])
+    el(id).replaceChildren();
   for (const id of ["investigation-error", "recent-error", "history-error"]) showError(el(id));
   clearResult();
   showView("investigate");
@@ -157,7 +197,11 @@ function showView(view) {
   el("result-view").classList.toggle("hidden", view !== "result");
   el("history-view").classList.toggle("hidden", view !== "history");
   el("range").classList.toggle("hidden", view !== "investigate");
-  for (const [id, name] of [["nav-investigate", "investigate"], ["nav-result", "result"], ["nav-history", "history"]]) {
+  for (const [id, name] of [
+    ["nav-investigate", "investigate"],
+    ["nav-result", "result"],
+    ["nav-history", "history"],
+  ]) {
     el(id).classList.toggle("active", view === name);
     if (view === name) el(id).setAttribute("aria-current", "page");
     else el(id).removeAttribute("aria-current");
@@ -165,9 +209,15 @@ function showView(view) {
   const data = state.current;
   const titles = {
     investigate: ["Overview", "Everything you checked, at a glance"],
-    history: ["Investigation history", "Deleting an investigation does not purge the shared provider cache."],
+    history: [
+      "Investigation history",
+      "Deleting an investigation does not purge the shared provider cache.",
+    ],
     result: data
-      ? [data.ioc.value, `${data.ioc.type} · ${new Date(data.createdAt).toLocaleString()} · ${pretty(data.status).toLowerCase()}`]
+      ? [
+          data.ioc.value,
+          `${data.ioc.type} · ${new Date(data.createdAt).toLocaleString()} · ${pretty(data.status).toLowerCase()}`,
+        ]
       : ["Result", "Your latest assessment shows up here"],
   };
   el("page-title").textContent = titles[view][0];
@@ -198,12 +248,22 @@ function areaChart(values, color, label, width = 240, height = 60) {
   const root = chart(width, height, label);
   const data = values.length > 1 ? values : [values[0] || 0, values[0] || 0];
   const top = Math.max(1, ...data);
-  const points = data.map((v, i) => [4 + (i * (width - 8)) / (data.length - 1), height - 5 - (v / top) * (height - 12)]);
+  const points = data.map((v, i) => [
+    4 + (i * (width - 8)) / (data.length - 1),
+    height - 5 - (v / top) * (height - 12),
+  ]);
   const line = smoothPath(points);
   const last = points[points.length - 1];
   root.append(
     svg("path", { d: `${line}L${width - 4} ${height}L4 ${height}Z`, fill: color, opacity: 0.13 }),
-    svg("path", { d: line, fill: "none", stroke: color, "stroke-width": 2.5, class: "draw", pathLength: 100 }),
+    svg("path", {
+      d: line,
+      fill: "none",
+      stroke: color,
+      "stroke-width": 2.5,
+      class: "draw",
+      pathLength: 100,
+    }),
     svg("circle", { cx: last[0], cy: last[1], r: 3.5, fill: color }),
   );
   return root;
@@ -217,8 +277,15 @@ function thinBars(items, label, slots = items.length) {
   const step = width / Math.max(items.length, slots);
   items.forEach((item, i) => {
     const h = item.value ? Math.max(8, (item.value / top) * (height - 4)) : 3;
-    const bar = svg("rect", { x: i * step + step / 2 - 2, y: height - h, width: 4, height: h, rx: 2, class: "grow",
-      fill: item.value ? item.color : COLORS.grey });
+    const bar = svg("rect", {
+      x: i * step + step / 2 - 2,
+      y: height - h,
+      width: 4,
+      height: h,
+      rx: 2,
+      class: "grow",
+      fill: item.value ? item.color : COLORS.grey,
+    });
     bar.append(svg("title", {}, item.title));
     root.append(bar);
   });
@@ -226,16 +293,34 @@ function thinBars(items, label, slots = items.length) {
 }
 
 function donut(parts, center, caption) {
-  const root = chart(140, 140, parts.map((p) => `${p.name} ${p.text}`).join(", ") || "No data", "donut");
+  const root = chart(
+    140,
+    140,
+    parts.map((p) => `${p.name} ${p.text}`).join(", ") || "No data",
+    "donut",
+  );
   const total = parts.reduce((sum, p) => sum + p.value, 0);
-  root.append(svg("circle", { cx: 70, cy: 70, r: 55, fill: "none", stroke: "#ececef", "stroke-width": 17 }));
+  root.append(
+    svg("circle", { cx: 70, cy: 70, r: 55, fill: "none", stroke: "#ececef", "stroke-width": 17 }),
+  );
   let offset = 0;
   for (const part of parts) {
     if (!part.value || !total) continue;
     const share = (part.value / total) * 100;
-    root.append(svg("circle", { cx: 70, cy: 70, r: 55, fill: "none", stroke: part.color, "stroke-width": 17,
-      pathLength: 100, "stroke-dasharray": `${share} ${100 - share}`, "stroke-dashoffset": -offset,
-      transform: "rotate(-90 70 70)" }));
+    root.append(
+      svg("circle", {
+        cx: 70,
+        cy: 70,
+        r: 55,
+        fill: "none",
+        stroke: part.color,
+        "stroke-width": 17,
+        pathLength: 100,
+        "stroke-dasharray": `${share} ${100 - share}`,
+        "stroke-dashoffset": -offset,
+        transform: "rotate(-90 70 70)",
+      }),
+    );
     offset += share;
   }
   root.append(
@@ -258,10 +343,27 @@ function donut(parts, center, caption) {
 function gauge(percent, text, caption, color) {
   const root = chart(260, 150, `${caption}: ${text}`, "gauge");
   const arc = "M20 130A110 110 0 0 1 240 130";
-  root.append(svg("path", { d: arc, fill: "none", stroke: "#e9e9ec", "stroke-width": 22, "stroke-linecap": "round" }));
+  root.append(
+    svg("path", {
+      d: arc,
+      fill: "none",
+      stroke: "#e9e9ec",
+      "stroke-width": 22,
+      "stroke-linecap": "round",
+    }),
+  );
   if (percent > 0)
-    root.append(svg("path", { d: arc, fill: "none", stroke: color, "stroke-width": 22, "stroke-linecap": "round",
-      pathLength: 100, "stroke-dasharray": `${Math.min(100, percent)} 200` }));
+    root.append(
+      svg("path", {
+        d: arc,
+        fill: "none",
+        stroke: color,
+        "stroke-width": 22,
+        "stroke-linecap": "round",
+        pathLength: 100,
+        "stroke-dasharray": `${Math.min(100, percent)} 200`,
+      }),
+    );
   root.append(
     svg("text", { x: 130, y: 108, "text-anchor": "middle", class: "gauge-value" }, text),
     svg("text", { x: 130, y: 136, "text-anchor": "middle", class: "gauge-caption" }, caption),
@@ -298,7 +400,11 @@ async function loadDashboard() {
     const data = await api("/api/investigations?limit=50");
     if (stale()) return;
     const items = data.items || [];
-    state.records = items.map((item) => ({ ...item, ...(state.details.get(item.id) || {}), ioc: item.ioc }));
+    state.records = items.map((item) => ({
+      ...item,
+      ...(state.details.get(item.id) || {}),
+      ioc: item.ioc,
+    }));
     renderRecent();
     // Charts need score and provider fields, so read each saved record once.
     const queue = items.filter((item) => !state.details.has(item.id));
@@ -319,7 +425,11 @@ async function loadDashboard() {
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
     if (stale()) return;
-    state.records = items.map((item) => ({ ...item, ...(state.details.get(item.id) || {}), ioc: item.ioc }));
+    state.records = items.map((item) => ({
+      ...item,
+      ...(state.details.get(item.id) || {}),
+      ioc: item.ioc,
+    }));
     state.loading = false;
     renderDashboard(failed + queue.length);
     renderIndicatorHistory();
@@ -349,7 +459,10 @@ function buckets(records) {
   const start = new Date();
   start.setHours(0, 0, 0, 0);
   const first = start.getTime() - (state.days - 1) * DAY;
-  const list = Array.from({ length: count }, (_, i) => ({ start: first + i * size * DAY, items: [] }));
+  const list = Array.from({ length: count }, (_, i) => ({
+    start: first + i * size * DAY,
+    items: [],
+  }));
   for (const record of records) {
     const i = Math.floor((new Date(record.createdAt).getTime() - first) / (size * DAY));
     if (list[i]) list[i].items.push(record);
@@ -359,20 +472,26 @@ function buckets(records) {
 }
 
 function averageConfidence(records) {
-  const known = records.filter((r) => typeof r.confidence === "number" && r.confidenceLabel !== "UNKNOWN");
+  const known = records.filter(
+    (r) => typeof r.confidence === "number" && r.confidenceLabel !== "UNKNOWN",
+  );
   if (!known.length) return null;
   return Math.round((known.reduce((sum, r) => sum + r.confidence, 0) / known.length) * 100);
 }
 
 const answered = (provider) => String(provider.status).startsWith("OK");
 const providerResults = (records) =>
-  records.flatMap((r) => r.providers || []).filter((p) => !["NOT_CONFIGURED", "NOT_APPLICABLE", "UNSUPPORTED"].includes(p.status));
+  records
+    .flatMap((r) => r.providers || [])
+    .filter((p) => !["NOT_CONFIGURED", "NOT_APPLICABLE", "UNSUPPORTED"].includes(p.status));
 
 function renderDashboard(missingCount = 0) {
   if (state.loading) return;
   const records = inRange();
   const demo = records.filter((r) => r.dataMode === "DEMO").length;
-  const notes = [`Based on your latest ${plural(state.records.length, "saved lookup")} (up to 50). ${records.length} in this range.`];
+  const notes = [
+    `Based on your latest ${plural(state.records.length, "saved lookup")} (up to 50). ${records.length} in this range.`,
+  ];
   if (demo) notes.push(`${demo} are synthetic DEMO results.`);
   if (missingCount) notes.push(`${missingCount} could not be loaded, so charts may be incomplete.`);
   el("scope-note").textContent = notes.join(" ");
@@ -397,7 +516,11 @@ function summaryCard(tone, title, big, body, action, onClick) {
   const card = node("section", `alert-card ${tone}`);
   card.append(node("div", "alert-title", title));
   const content = node("div", "alert-body");
-  content.append(node("strong", "", big), node("p", "", body), button(action, "ghost-button", onClick));
+  content.append(
+    node("strong", "", big),
+    node("p", "", body),
+    button(action, "ghost-button", onClick),
+  );
   card.append(content);
   return card;
 }
@@ -409,17 +532,30 @@ function renderSummary(records) {
     ["partial", "violet", "A provider did not answer.", "Check coverage"],
     ["clean", "green", "Complete lookups with low risk.", "View list"],
   ];
-  el("summary-cards").replaceChildren(...rows.map(([key, tone, body, action]) =>
-    summaryCard(tone, filters[key].title.toUpperCase(), plural(records.filter(filters[key].test).length, "lookup"), body, action, () => {
-      state.filter = key;
-      renderRecent();
-      el("recent-title").scrollIntoView({ block: "start" });
-    })));
+  el("summary-cards").replaceChildren(
+    ...rows.map(([key, tone, body, action]) =>
+      summaryCard(
+        tone,
+        filters[key].title.toUpperCase(),
+        plural(records.filter(filters[key].test).length, "lookup"),
+        body,
+        action,
+        () => {
+          state.filter = key;
+          renderRecent();
+          el("recent-title").scrollIntoView({ block: "start" });
+        },
+      ),
+    ),
+  );
 }
 
 function renderTotal(records) {
   const target = el("total-card");
-  target.replaceChildren(node("div", "label", "INVESTIGATIONS IN RANGE"), node("div", "big-number", records.length));
+  target.replaceChildren(
+    node("div", "label", "INVESTIGATIONS IN RANGE"),
+    node("div", "big-number", records.length),
+  );
   const types = node("div", "type-line");
   for (const [type, count] of countBy(records, (r) => r.ioc.type))
     types.append(node("span", "", `${type} · ${Math.round((count / records.length) * 100)}%`));
@@ -430,7 +566,11 @@ function renderTotal(records) {
     title: `${new Date(bucket.start).toLocaleDateString()}: ${plural(bucket.items.length, "lookup")}`,
   }));
   const axis = node("div", "axis");
-  axis.append(node("span", "", new Date(list[0].start).toLocaleDateString()), node("span", "", "orange = includes high risk"), node("span", "", "today"));
+  axis.append(
+    node("span", "", new Date(list[0].start).toLocaleDateString()),
+    node("span", "", "orange = includes high risk"),
+    node("span", "", "today"),
+  );
   target.append(types, thinBars(bars, "Lookups over time"), axis);
 }
 
@@ -438,32 +578,66 @@ function renderStats(records) {
   const previous = inRange(1);
   // Compare periods only when the loaded records reach back far enough.
   const cutoff = Date.now() - 2 * state.days * DAY;
-  const comparable = state.records.length < 50 || state.records.some((r) => new Date(r.createdAt).getTime() < cutoff);
+  const comparable =
+    state.records.length < 50 ||
+    state.records.some((r) => new Date(r.createdAt).getTime() < cutoff);
   const list = buckets(records);
   const stats = [
     ["Lookups", records.length, previous.length, (r) => r.length, COLORS.blue],
-    ["High risk", records.filter(isHigh).length, previous.filter(isHigh).length, (r) => r.filter(isHigh).length, COLORS.red],
-    ["Avg confidence", averageConfidence(records), averageConfidence(previous), (r) => averageConfidence(r) || 0, COLORS.green],
-    ["Partial results", records.filter(isPartial).length, previous.filter(isPartial).length, (r) => r.filter(isPartial).length, COLORS.orange],
+    [
+      "High risk",
+      records.filter(isHigh).length,
+      previous.filter(isHigh).length,
+      (r) => r.filter(isHigh).length,
+      COLORS.red,
+    ],
+    [
+      "Avg confidence",
+      averageConfidence(records),
+      averageConfidence(previous),
+      (r) => averageConfidence(r) || 0,
+      COLORS.green,
+    ],
+    [
+      "Partial results",
+      records.filter(isPartial).length,
+      previous.filter(isPartial).length,
+      (r) => r.filter(isPartial).length,
+      COLORS.orange,
+    ],
   ];
-  el("stat-cards").replaceChildren(...stats.map(([name, now, before, series, color]) => {
-    const card = node("section", "card stat");
-    const title = node("div", "stat-name");
-    const mark = node("span", "stat-mark");
-    mark.style.background = color;
-    title.append(mark, node("span", "", name));
-    const confidence = name === "Avg confidence";
-    const line = node("div", "stat-line");
-    line.append(node("strong", "", now === null ? "—" : confidence ? `${now}%` : now));
-    if (comparable && previous.length && now !== null && before !== null) {
-      const change = now - before;
-      const chip = node("span", "chip", `${change > 0 ? "↗ +" : change < 0 ? "↘ " : "→ "}${change}${confidence ? " pts" : ""}`);
-      chip.title = "Compared with the period before";
-      line.append(chip);
-    }
-    card.append(title, line, areaChart(list.map((b) => series(b.items)), color, `${name} over time`));
-    return card;
-  }));
+  el("stat-cards").replaceChildren(
+    ...stats.map(([name, now, before, series, color]) => {
+      const card = node("section", "card stat");
+      const title = node("div", "stat-name");
+      const mark = node("span", "stat-mark");
+      mark.style.background = color;
+      title.append(mark, node("span", "", name));
+      const confidence = name === "Avg confidence";
+      const line = node("div", "stat-line");
+      line.append(node("strong", "", now === null ? "—" : confidence ? `${now}%` : now));
+      if (comparable && previous.length && now !== null && before !== null) {
+        const change = now - before;
+        const chip = node(
+          "span",
+          "chip",
+          `${change > 0 ? "↗ +" : change < 0 ? "↘ " : "→ "}${change}${confidence ? " pts" : ""}`,
+        );
+        chip.title = "Compared with the period before";
+        line.append(chip);
+      }
+      card.append(
+        title,
+        line,
+        areaChart(
+          list.map((b) => series(b.items)),
+          color,
+          `${name} over time`,
+        ),
+      );
+      return card;
+    }),
+  );
 }
 
 function renderDiverging() {
@@ -474,40 +648,80 @@ function renderDiverging() {
       const d = new Date(r.createdAt);
       return d.getFullYear() === date.getFullYear() && d.getMonth() === date.getMonth();
     });
-    return { date, clean: items.filter(isClean).length, risky: items.filter((r) => isHigh(r) || isSuspicious(r)).length };
+    return {
+      date,
+      clean: items.filter(isClean).length,
+      risky: items.filter((r) => isHigh(r) || isSuspicious(r)).length,
+    };
   });
   const top = Math.max(1, ...months.flatMap((m) => [m.clean, m.risky]));
   const root = chart(700, 264, "Clean lookups above and risky lookups below, by month");
   const readout = node("p", "readout");
-  const describe = (m) => `${m.date.toLocaleDateString(undefined, { month: "long", year: "numeric" })} · ${m.clean} clean · ${m.risky} risky`;
+  const describe = (m) =>
+    `${m.date.toLocaleDateString(undefined, { month: "long", year: "numeric" })} · ${m.clean} clean · ${m.risky} risky`;
   readout.textContent = describe(months[11]);
   months.forEach((month, i) => {
     const x = i * 58 + 6;
     const current = i === 11;
     const up = month.clean ? Math.max(8, (month.clean / top) * 108) : 3;
     const down = month.risky ? Math.max(8, (month.risky / top) * 108) : 3;
-    const group = svg("g", { tabindex: 0, class: "month", "aria-label": describe(month) },
+    const group = svg(
+      "g",
+      { tabindex: 0, class: "month", "aria-label": describe(month) },
       svg("rect", { x, y: 0, width: 50, height: 240, fill: "transparent" }),
-      svg("rect", { x, y: 118 - up, width: 46, height: up, rx: Math.min(9, up / 2), fill: current ? COLORS.blue : "#b4c2f5", class: "grow" }),
-      svg("rect", { x, y: 124, width: 46, height: down, rx: Math.min(9, down / 2), fill: current ? COLORS.orange : "#f6cdb9" }),
-      svg("text", { x: x + 23, y: 258, "text-anchor": "middle", class: "axis-text" }, month.date.toLocaleDateString(undefined, { month: "short" })));
-    for (const type of ["pointerenter", "focus", "click"]) group.addEventListener(type, () => (readout.textContent = describe(month)));
+      svg("rect", {
+        x,
+        y: 118 - up,
+        width: 46,
+        height: up,
+        rx: Math.min(9, up / 2),
+        fill: current ? COLORS.blue : "#b4c2f5",
+        class: "grow",
+      }),
+      svg("rect", {
+        x,
+        y: 124,
+        width: 46,
+        height: down,
+        rx: Math.min(9, down / 2),
+        fill: current ? COLORS.orange : "#f6cdb9",
+      }),
+      svg(
+        "text",
+        { x: x + 23, y: 258, "text-anchor": "middle", class: "axis-text" },
+        month.date.toLocaleDateString(undefined, { month: "short" }),
+      ),
+    );
+    for (const type of ["pointerenter", "focus", "click"])
+      group.addEventListener(type, () => (readout.textContent = describe(month)));
     root.append(group);
   });
   el("diverge-chart").replaceChildren(readout, root);
 }
 
 function renderInsight(records) {
-  const full = records.filter((r) => (r.providers || []).length && providerResults([r]).every(answered));
+  const full = records.filter(
+    (r) => (r.providers || []).length && providerResults([r]).every(answered),
+  );
   const known = records.filter((r) => (r.providers || []).length);
   const percent = known.length ? `${Math.round((full.length / known.length) * 100)}%` : "—";
   el("insight-card").replaceChildren(
     node("h2", "", "Coverage insight"),
     node("div", "serif-number", percent),
-    areaChart(buckets(records).map((b) => b.items.length), "#ffffff", "Lookup activity", 240, 70),
-    node("p", "", known.length
-      ? "of lookups in this range had every configured provider answer. Check partial ones before trusting them."
-      : "Run a lookup to see how often every provider answers."),
+    areaChart(
+      buckets(records).map((b) => b.items.length),
+      "#ffffff",
+      "Lookup activity",
+      240,
+      70,
+    ),
+    node(
+      "p",
+      "",
+      known.length
+        ? "of lookups in this range had every configured provider answer. Check partial ones before trusting them."
+        : "Run a lookup to see how often every provider answers.",
+    ),
   );
 }
 
@@ -523,12 +737,19 @@ function countBy(list, key) {
 function renderBreakdowns(records) {
   const palette = [COLORS.blue, COLORS.orange, COLORS.sky, COLORS.grey, COLORS.amber];
   const types = countBy(records, (r) => r.ioc.type).map(([name, value], i) => ({
-    name, value, color: palette[i % palette.length], text: `${Math.round((value / records.length) * 100)}%`,
+    name,
+    value,
+    color: palette[i % palette.length],
+    text: `${Math.round((value / records.length) * 100)}%`,
   }));
-  el("type-chart").replaceChildren(records.length ? donut(types, records.length, "lookups") : empty("No lookups in this range."));
+  el("type-chart").replaceChildren(
+    records.length ? donut(types, records.length, "lookups") : empty("No lookups in this range."),
+  );
 
   const results = providerResults(records);
-  const rate = results.length ? Math.round((results.filter(answered).length / results.length) * 100) : null;
+  const rate = results.length
+    ? Math.round((results.filter(answered).length / results.length) * 100)
+    : null;
   const per = countBy(results, (p) => p.key).map(([key, total]) => {
     const ok = results.filter((p) => p.key === key && answered(p)).length;
     return `${providerNames[key] || key} ${Math.round((ok / total) * 100)}%`;
@@ -544,25 +765,46 @@ function renderBreakdowns(records) {
   const size = (count) => (total && count ? Math.max(4, (count / total) * 130) : 0);
   const funnel = chart(300, 150, `${total} checked, ${flagged} flagged, ${high} high risk`);
   const [a, b, c] = [total ? 130 : 0, size(flagged), size(high)];
-  [[1, 0.22], [0.7, 0.45], [0.4, 1]].forEach(([k, opacity]) => {
+  [
+    [1, 0.22],
+    [0.7, 0.45],
+    [0.4, 1],
+  ].forEach(([k, opacity]) => {
     const [x, y, z] = [a * k, b * k, c * k].map((v) => v / 2);
-    funnel.append(svg("path", { fill: COLORS.orange, opacity,
-      d: `M0 ${75 - x}C70 ${75 - x} 80 ${75 - y} 150 ${75 - y}S230 ${75 - z} 300 ${75 - z}V${75 + z}C230 ${75 + z} 220 ${75 + y} 150 ${75 + y}S70 ${75 + x} 0 ${75 + x}Z` }));
+    funnel.append(
+      svg("path", {
+        fill: COLORS.orange,
+        opacity,
+        d: `M0 ${75 - x}C70 ${75 - x} 80 ${75 - y} 150 ${75 - y}S230 ${75 - z} 300 ${75 - z}V${75 + z}C230 ${75 + z} 220 ${75 + y} 150 ${75 + y}S70 ${75 + x} 0 ${75 + x}Z`,
+      }),
+    );
   });
   const axis = node("div", "axis");
-  axis.append(node("span", "", `${total} checked`), node("span", "", `${flagged} flagged`), node("span", "", `${high} high`));
+  axis.append(
+    node("span", "", `${total} checked`),
+    node("span", "", `${flagged} flagged`),
+    node("span", "", `${high} high`),
+  );
   el("flow-chart").replaceChildren(total ? funnel : empty("No lookups in this range."), axis);
 
-  const bars = countBy(results.filter(answered), (p) => p.key).map(([key, n]) => [`${providerNames[key] || key} answered`, n]);
+  const bars = countBy(results.filter(answered), (p) => p.key).map(([key, n]) => [
+    `${providerNames[key] || key} answered`,
+    n,
+  ]);
   bars.push(["Timeouts", results.filter((p) => p.status === "TIMEOUT").length]);
   bars.push(["Rate limited", results.filter((p) => p.status === "RATE_LIMITED").length]);
   bars.push(["Provider errors", results.filter((p) => p.status === "PROVIDER_ERROR").length]);
   const most = Math.max(1, ...bars.map((row) => row[1]));
-  el("provider-chart").replaceChildren(...(results.length
-    ? bars.map(([name, n]) => barRow(name, (n / most) * 100, n, COLORS.blue))
-    : [empty("No provider results yet.")]));
+  el("provider-chart").replaceChildren(
+    ...(results.length
+      ? bars.map(([name, n]) => barRow(name, (n / most) * 100, n, COLORS.blue))
+      : [empty("No provider results yet.")]),
+  );
 
-  const techniques = countBy(records.flatMap((r) => r.attackMappings || []), (m) => `${m.techniqueId} ${m.name}`).slice(0, 6);
+  const techniques = countBy(
+    records.flatMap((r) => r.attackMappings || []),
+    (m) => `${m.techniqueId} ${m.name}`,
+  ).slice(0, 6);
   const map = node("div", "treemap");
   techniques.forEach(([name, count], i) => {
     const tile = node("div", `tile t${i}`, name);
@@ -570,7 +812,9 @@ function renderBreakdowns(records) {
     tile.style.flexGrow = String(count);
     map.append(tile);
   });
-  el("context-chart").replaceChildren(techniques.length ? map : empty("No provider-asserted technique in this range."));
+  el("context-chart").replaceChildren(
+    techniques.length ? map : empty("No provider-asserted technique in this range."),
+  );
 }
 
 const dayKey = (date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
@@ -579,11 +823,19 @@ function renderActivity(records) {
   const hours = Array(24).fill(0);
   for (const r of records) hours[new Date(r.createdAt).getHours()] += 1;
   const peak = hours.indexOf(Math.max(...hours));
-  const head = node("div", "big-small", records.length ? `${peak % 12 || 12} ${peak < 12 ? "am" : "pm"}` : "—");
+  const head = node(
+    "div",
+    "big-small",
+    records.length ? `${peak % 12 || 12} ${peak < 12 ? "am" : "pm"}` : "—",
+  );
   const axis = node("div", "axis");
   for (const text of ["12a", "6a", "12p", "6p", "11p"]) axis.append(node("span", "", text));
-  el("rhythm-chart").replaceChildren(head, node("p", "center-note left", "peak hour"),
-    areaChart(hours, COLORS.blue, "Lookups by hour of day", 420, 130), axis);
+  el("rhythm-chart").replaceChildren(
+    head,
+    node("p", "center-note left", "peak hour"),
+    areaChart(hours, COLORS.blue, "Lookups by hour of day", 420, 130),
+    axis,
+  );
 
   const perDay = new Map(countBy(state.records, (r) => dayKey(new Date(r.createdAt))));
   const today = new Date();
@@ -598,8 +850,14 @@ function renderActivity(records) {
     const date = new Date(first);
     date.setDate(date.getDate() + i);
     const count = perDay.get(dayKey(date)) || 0;
-    const cell = svg("rect", { x: Math.floor(i / 7) * 21, y: (i % 7) * 21, width: 17, height: 17, rx: 4,
-      fill: shades[count ? Math.ceil((count / best) * 4) : 0] });
+    const cell = svg("rect", {
+      x: Math.floor(i / 7) * 21,
+      y: (i % 7) * 21,
+      width: 17,
+      height: 17,
+      rx: 4,
+      fill: shades[count ? Math.ceil((count / best) * 4) : 0],
+    });
     cell.append(svg("title", {}, `${date.toLocaleDateString()}: ${plural(count, "lookup")}`));
     heat.append(cell);
   }
@@ -608,10 +866,12 @@ function renderActivity(records) {
   el("streak-chart").replaceChildren(scroll);
   scroll.scrollLeft = scroll.scrollWidth;
 
-  const days = [...perDay.keys()].map((key) => {
-    const [y, m, d] = key.split("-").map(Number);
-    return Date.UTC(y, m, d) / DAY;
-  }).sort((a, b) => a - b);
+  const days = [...perDay.keys()]
+    .map((key) => {
+      const [y, m, d] = key.split("-").map(Number);
+      return Date.UTC(y, m, d) / DAY;
+    })
+    .sort((a, b) => a - b);
   let longest = 0;
   let run = 0;
   days.forEach((day, i) => {
@@ -630,23 +890,31 @@ function renderActivity(records) {
     [longest, "longest streak, in days", COLORS.amber],
     [perDay.size ? best : 0, "lookups on your best day", "#5cb0c9"],
   ];
-  el("streak-stats").replaceChildren(...facts.map(([value, text, color]) => {
-    const row = node("div", "fact");
-    const square = node("span", "fact-mark");
-    square.style.background = color;
-    const words = node("div");
-    words.append(node("strong", "", value), node("p", "", text));
-    row.append(square, words);
-    return row;
-  }));
+  el("streak-stats").replaceChildren(
+    ...facts.map(([value, text, color]) => {
+      const row = node("div", "fact");
+      const square = node("span", "fact-mark");
+      square.style.background = color;
+      const words = node("div");
+      words.append(node("strong", "", value), node("p", "", text));
+      row.append(square, words);
+      return row;
+    }),
+  );
 }
 
 function renderRecent() {
   const filter = filters[state.filter];
   const items = filter ? inRange().filter(filter.test) : state.records.slice(0, 5);
-  el("recent-title").textContent = filter ? `${filter.title} in this range` : "Recent investigations";
+  el("recent-title").textContent = filter
+    ? `${filter.title} in this range`
+    : "Recent investigations";
   el("clear-filter").classList.toggle("hidden", !filter);
-  renderHistoryRows(el("recent-list"), items, filter ? "Nothing in this group for the selected range." : undefined);
+  renderHistoryRows(
+    el("recent-list"),
+    items,
+    filter ? "Nothing in this group for the selected range." : undefined,
+  );
 }
 
 /* ---------- result ---------- */
@@ -697,19 +965,46 @@ function renderInvestigation(data) {
   container.append(tags);
 
   const jump = (id) => () => el(id).scrollIntoView({ block: "center" });
-  const tone = isHigh(data) ? "red" : isSuspicious(data) || partial ? "amber" : isClean(data) ? "green" : "violet";
+  const tone = isHigh(data)
+    ? "red"
+    : isSuspicious(data) || partial
+      ? "amber"
+      : isClean(data)
+        ? "green"
+        : "violet";
   const cards = node("div", "grid four");
   cards.append(
-    summaryCard(tone, "VERDICT", `${bandName}${score === null ? "" : ` · ${score}`}`,
-      partial ? "Partial data. Some sources are missing, so do not treat this as final." : data.qualifier || "Risk and confidence are separate.",
-      "See why", jump("contribution-card")),
-    summaryCard("amber", "CONFIDENCE", confidenceText, `${plural(data.sourceCount || 0, "source")} contributed.`, "How it works", jump("confidence-card")),
+    summaryCard(
+      tone,
+      "VERDICT",
+      `${bandName}${score === null ? "" : ` · ${score}`}`,
+      partial
+        ? "Partial data. Some sources are missing, so do not treat this as final."
+        : data.qualifier || "Risk and confidence are separate.",
+      "See why",
+      jump("contribution-card"),
+    ),
+    summaryCard(
+      "amber",
+      "CONFIDENCE",
+      confidenceText,
+      `${plural(data.sourceCount || 0, "source")} contributed.`,
+      "How it works",
+      jump("confidence-card"),
+    ),
   );
   providers.forEach((p, i) => {
     const ok = answered(p);
-    cards.append(summaryCard(ok ? (i % 2 ? "violet" : "green") : "red", (providerNames[p.key] || p.key).toUpperCase(),
-      p.status === "OK_WITH_DATA" ? "Returned data" : pretty(p.status),
-      ok ? "This provider answered." : "No answer to score from this provider.", "Details", jump("coverage-card")));
+    cards.append(
+      summaryCard(
+        ok ? (i % 2 ? "violet" : "green") : "red",
+        (providerNames[p.key] || p.key).toUpperCase(),
+        p.status === "OK_WITH_DATA" ? "Returned data" : pretty(p.status),
+        ok ? "This provider answered." : "No answer to score from this provider.",
+        "Details",
+        jump("coverage-card"),
+      ),
+    );
   });
   container.append(cards);
 
@@ -718,11 +1013,22 @@ function renderInvestigation(data) {
   const band = node("div", "result-band", bandName);
   band.style.color = color;
   risk.append(gauge(score || 0, score === null ? "—" : String(score), "risk score", color), band);
-  const contribution = resultCard("Score contribution", "signal · weight · points", "contribution-card");
+  const contribution = resultCard(
+    "Score contribution",
+    "signal · weight · points",
+    "contribution-card",
+  );
   if (!signals.length) contribution.append(empty("No scoreable signals were returned."));
   for (const signal of signals)
-    contribution.append(barRow(signal.label || signal.key, signal.value * 100, `+${signal.contribution}`, COLORS.orange,
-      `${providerNames[signal.provider] || signal.provider} · ${Math.round(signal.value * 100)}% signal · ${Math.round(signal.weight * 100)}% weight`));
+    contribution.append(
+      barRow(
+        signal.label || signal.key,
+        signal.value * 100,
+        `+${signal.contribution}`,
+        COLORS.orange,
+        `${providerNames[signal.provider] || signal.provider} · ${Math.round(signal.value * 100)}% signal · ${Math.round(signal.weight * 100)}% weight`,
+      ),
+    );
   top.append(risk, contribution);
   container.append(top);
 
@@ -735,20 +1041,47 @@ function renderInvestigation(data) {
   const middle = node("div", "grid three");
   const weights = resultCard("Weight split", "by signal");
   const palette = [COLORS.blue, COLORS.orange, COLORS.sky, COLORS.amber, COLORS.grey];
-  weights.append(signals.length
-    ? donut(signals.map((s, i) => ({ name: providerNames[s.provider] || s.provider, value: s.weight, color: palette[i % palette.length], text: `${Math.round(s.weight * 100)}%` })),
-      signals.length, signals.length === 1 ? "signal" : "signals")
-    : empty("Nothing to split yet."));
+  weights.append(
+    signals.length
+      ? donut(
+          signals.map((s, i) => ({
+            name: providerNames[s.provider] || s.provider,
+            value: s.weight,
+            color: palette[i % palette.length],
+            text: `${Math.round(s.weight * 100)}%`,
+          })),
+          signals.length,
+          signals.length === 1 ? "signal" : "signals",
+        )
+      : empty("Nothing to split yet."),
+  );
   const confidence = resultCard("Evidence confidence", "", "confidence-card");
   confidence.append(
-    gauge(confidenceKnown ? percent : 0, confidenceKnown ? `${percent}%` : "—", confidenceKnown ? String(data.confidenceLabel).toLowerCase() : "unavailable", COLORS.amber),
-    node("p", "center-note", breakdown.breadthNote || `${plural(data.sourceCount || 0, "source")} contributed. Confidence cannot exceed MEDIUM with fewer than three sources.`),
+    gauge(
+      confidenceKnown ? percent : 0,
+      confidenceKnown ? `${percent}%` : "—",
+      confidenceKnown ? String(data.confidenceLabel).toLowerCase() : "unavailable",
+      COLORS.amber,
+    ),
+    node(
+      "p",
+      "center-note",
+      breakdown.breadthNote ||
+        `${plural(data.sourceCount || 0, "source")} contributed. Confidence cannot exceed MEDIUM with fewer than three sources.`,
+    ),
   );
   const meaning = node("section", "card gradient");
-  meaning.append(node("h2", "", "What this means"), node("div", "serif-number", score === null ? "—" : `${score} / 100`),
-    node("p", "", partial
-      ? "This lookup is incomplete. A missing source does not count as zero, so check again before relying on it."
-      : "Risk says how worrying the signals are. Confidence says how much evidence backs that up. Read both together."));
+  meaning.append(
+    node("h2", "", "What this means"),
+    node("div", "serif-number", score === null ? "—" : `${score} / 100`),
+    node(
+      "p",
+      "",
+      partial
+        ? "This lookup is incomplete. A missing source does not count as zero, so check again before relying on it."
+        : "Risk says how worrying the signals are. Confidence says how much evidence backs that up. Read both together.",
+    ),
+  );
   middle.append(weights, confidence, meaning);
   container.append(middle);
 
@@ -756,29 +1089,60 @@ function renderInvestigation(data) {
   const coverage = resultCard("Provider coverage", "", "coverage-card");
   for (const provider of providers) {
     const row = node("div", "provider-chip");
-    row.append(node("span", "", providerNames[provider.key] || provider.key),
-      node("small", "", provider.status === "OK_WITH_DATA" ? "Returned data" : pretty(provider.status)));
+    row.append(
+      node("span", "", providerNames[provider.key] || provider.key),
+      node(
+        "small",
+        "",
+        provider.status === "OK_WITH_DATA" ? "Returned data" : pretty(provider.status),
+      ),
+    );
     coverage.append(row);
   }
   const missing = Array.isArray(data.missing) ? data.missing : [];
   if (missing.length)
-    coverage.append(node("p", "center-note left", `Missing score signals: ${missing.join(", ")}. Missing data does not count as zero.`));
+    coverage.append(
+      node(
+        "p",
+        "center-note left",
+        `Missing score signals: ${missing.join(", ")}. Missing data does not count as zero.`,
+      ),
+    );
   const attack = resultCard("MITRE ATT&CK context", "");
   if (Array.isArray(data.attackMappings) && data.attackMappings.length) {
     for (const mapping of data.attackMappings) {
       const item = node("div", "attack-item");
       const name = node("span", "attack-name", mapping.name);
-      name.append(node("small", "", `${mapping.source} · ${mapping.assertedAt ? new Date(mapping.assertedAt).toLocaleDateString() : "asserted by provider"}`));
+      name.append(
+        node(
+          "small",
+          "",
+          `${mapping.source} · ${mapping.assertedAt ? new Date(mapping.assertedAt).toLocaleDateString() : "asserted by provider"}`,
+        ),
+      );
       item.append(node("span", "attack-id", mapping.techniqueId), name);
       attack.append(item);
     }
   } else {
-    attack.append(empty(data.dataMode === "DEMO" ? "No technique mapping in this fixture." : "No provider-asserted technique was returned."));
+    attack.append(
+      empty(
+        data.dataMode === "DEMO"
+          ? "No technique mapping in this fixture."
+          : "No provider-asserted technique was returned.",
+      ),
+    );
   }
   lower.append(coverage, attack);
-  container.append(lower, node("p", "disclaimer", data.dataMode === "DEMO"
-    ? "Synthetic DEMO fixture — not live intelligence. Do not use this result for operational decisions."
-    : "Provider-asserted intelligence is not independently verified. No conclusion should be based on missing data alone."));
+  container.append(
+    lower,
+    node(
+      "p",
+      "disclaimer",
+      data.dataMode === "DEMO"
+        ? "Synthetic DEMO fixture — not live intelligence. Do not use this result for operational decisions."
+        : "Provider-asserted intelligence is not independently verified. No conclusion should be based on missing data alone.",
+    ),
+  );
   renderIndicatorHistory();
   window.scrollTo({ top: 0 });
 }
@@ -792,16 +1156,33 @@ function renderIndicatorHistory() {
     .filter((r) => iocKey(r) === key && r.dataMode === data.dataMode && typeof r.score === "number")
     .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
   if (!matches.length) {
-    target.replaceChildren(empty(state.loading ? "Loading earlier lookups…" : "No scored lookups saved for this indicator."));
+    target.replaceChildren(
+      empty(
+        state.loading ? "Loading earlier lookups…" : "No scored lookups saved for this indicator.",
+      ),
+    );
     return;
   }
   const latest = matches[matches.length - 1];
   const axis = node("div", "axis");
-  axis.append(node("span", "", new Date(matches[0].createdAt).toLocaleDateString()),
-    node("span", "", plural(matches.length, "scored lookup")), node("span", "", new Date(latest.createdAt).toLocaleDateString()));
-  target.replaceChildren(node("div", "big-small", `${latest.score} latest`),
-    thinBars(matches.map((r) => ({ value: r.score, color: bandColor(r.band), title: `${new Date(r.createdAt).toLocaleString()}: ${r.score}` })), "Past risk scores", 24),
-    axis);
+  axis.append(
+    node("span", "", new Date(matches[0].createdAt).toLocaleDateString()),
+    node("span", "", plural(matches.length, "scored lookup")),
+    node("span", "", new Date(latest.createdAt).toLocaleDateString()),
+  );
+  target.replaceChildren(
+    node("div", "big-small", `${latest.score} latest`),
+    thinBars(
+      matches.map((r) => ({
+        value: r.score,
+        color: bandColor(r.band),
+        title: `${new Date(r.createdAt).toLocaleString()}: ${r.score}`,
+      })),
+      "Past risk scores",
+      24,
+    ),
+    axis,
+  );
 }
 
 /* ---------- history ---------- */
@@ -809,15 +1190,26 @@ function renderIndicatorHistory() {
 function renderHistoryRows(container, items, emptyText) {
   container.replaceChildren();
   if (!items.length) {
-    container.append(node("div", "empty-row", emptyText || "No investigations yet. Your saved results will appear here."));
+    container.append(
+      node(
+        "div",
+        "empty-row",
+        emptyText || "No investigations yet. Your saved results will appear here.",
+      ),
+    );
     return;
   }
   for (const item of items) {
     const row = node("div", "history-row");
     row.append(node("div", "history-ioc", item.ioc.normalised));
     row.append(node("div", "history-type", item.ioc.type));
-    row.append(node("span", `status-tag ${statusClass(item.dataMode === "DEMO" ? "DEMO" : item.status)}`,
-      item.dataMode === "DEMO" ? "DEMO" : item.status));
+    row.append(
+      node(
+        "span",
+        `status-tag ${statusClass(item.dataMode === "DEMO" ? "DEMO" : item.status)}`,
+        item.dataMode === "DEMO" ? "DEMO" : item.status,
+      ),
+    );
     row.append(node("div", "history-date", new Date(item.createdAt).toLocaleDateString()));
     const actions = node("div", "history-actions");
     actions.append(
@@ -845,7 +1237,12 @@ async function openInvestigation(id) {
 }
 
 async function removeInvestigation(id) {
-  if (!window.confirm("Delete this investigation? The shared provider cache will remain until its expiry.")) return;
+  if (
+    !window.confirm(
+      "Delete this investigation? The shared provider cache will remain until its expiry.",
+    )
+  )
+    return;
   try {
     await api(`/api/investigations/${encodeURIComponent(id)}`, { method: "DELETE" });
     state.details.delete(id);
@@ -868,7 +1265,11 @@ async function loadHistory(query = "") {
     const data = await api(`/api/investigations?${params.toString()}`);
     if (run !== state.historyRun || session !== state.session) return;
     el("history-count").textContent = `${plural(data.items.length, "record")} · latest 50`;
-    renderHistoryRows(el("history-list"), data.items, query ? "No investigations match that filter." : undefined);
+    renderHistoryRows(
+      el("history-list"),
+      data.items,
+      query ? "No investigations match that filter." : undefined,
+    );
   } catch (error) {
     if (run !== state.historyRun || session !== state.session) return;
     el("history-list").replaceChildren(node("div", "empty-row", "Could not load history."));
@@ -905,7 +1306,10 @@ el("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   showError(el("login-error"));
   try {
-    await api("/api/auth/login", { method: "POST", body: JSON.stringify({ passphrase: el("passphrase").value }) });
+    await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ passphrase: el("passphrase").value }),
+    });
     el("passphrase").value = "";
     el("data-panel").classList.add("hidden");
     setAuthenticated(true);
@@ -935,7 +1339,10 @@ el("investigation-form").addEventListener("submit", async (event) => {
   clearResult();
   const run = state.openRun;
   try {
-    const result = await api("/api/investigations", { method: "POST", body: JSON.stringify({ ioc: el("ioc-input").value }) });
+    const result = await api("/api/investigations", {
+      method: "POST",
+      body: JSON.stringify({ ioc: el("ioc-input").value }),
+    });
     if (session !== state.session) return;
     // Do not pull the user away if they opened something else while waiting.
     if (run === state.openRun) renderInvestigation(result);
@@ -978,10 +1385,8 @@ el("history-search-form").addEventListener("submit", (event) => {
   event.preventDefault();
   void loadHistory(el("history-search").value.trim());
 });
-const handleThemeToggle = () => applyTheme(
-  document.documentElement.dataset.theme === "dark" ? "light" : "dark",
-  true,
-);
+const handleThemeToggle = () =>
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
 el("theme-toggle").addEventListener("click", handleThemeToggle);
 el("theme-toggle-login").addEventListener("click", handleThemeToggle);
 

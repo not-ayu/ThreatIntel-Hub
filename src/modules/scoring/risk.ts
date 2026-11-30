@@ -1,4 +1,5 @@
 import type { IocType } from "../validation/ioc.js";
+import { SCORING_CONFIG } from "./constants.js";
 
 export type ProviderProfile = "INITIAL" | "OTX_FALLBACK";
 export type ConfidenceLabel = "LOW" | "MEDIUM" | "HIGH";
@@ -37,32 +38,29 @@ export interface RiskAssessment {
   missing: string[];
 }
 
-const PROVIDER_QUALITY = { virustotal: 0.9, otx: 0.6, abuseipdb: 0.8 } as const;
-
 function applicableWeights(
   type: IocType,
   profile: ProviderProfile,
 ): Record<ProviderSignal["provider"], number> {
   if (profile === "OTX_FALLBACK") {
     return type === "IP"
-      ? { virustotal: 0.6, otx: 0, abuseipdb: 0.4 }
-      : { virustotal: 0.6, otx: 0, abuseipdb: 0 };
+      ? { ...SCORING_CONFIG.weights.OTX_FALLBACK_IP }
+      : { ...SCORING_CONFIG.weights.OTX_FALLBACK_NON_IP };
   }
-  return { virustotal: 0.6, otx: 0.4, abuseipdb: 0 };
+  return { ...SCORING_CONFIG.weights.INITIAL };
 }
 
 function bandFor(score: number | null): RiskBand {
   if (score === null) return "UNKNOWN";
-  if (score < 20) return "CLEAN";
-  if (score < 40) return "LOW_RISK";
-  if (score < 60) return "SUSPICIOUS";
-  if (score < 80) return "HIGH_RISK";
+  for (const threshold of SCORING_CONFIG.bandThresholds) {
+    if (score < threshold.maxExclusive) return threshold.band;
+  }
   return "CRITICAL";
 }
 
 function confidenceLabel(value: number): ConfidenceLabel {
-  if (value < 0.5) return "LOW";
-  if (value < 0.75) return "MEDIUM";
+  if (value < SCORING_CONFIG.confidence.lowBelow) return "LOW";
+  if (value < SCORING_CONFIG.confidence.mediumBelow) return "MEDIUM";
   return "HIGH";
 }
 
@@ -82,7 +80,7 @@ export function scoreRisk(
 
   if (active.length === 0) {
     return {
-      scoringVersion: profile === "INITIAL" ? "v0.1.0" : "v0.1.1-fallback",
+      scoringVersion: SCORING_CONFIG.versions[profile],
       profile,
       score: null,
       band: "UNKNOWN",
@@ -104,18 +102,28 @@ export function scoreRisk(
   const score = Math.max(0, Math.min(100, Math.round(weightedMean * 100)));
   const coverage = applicableTotal === 0 ? 0 : availableWeight / applicableTotal;
   const agreement =
-    active.length > 1 ? Math.max(0, 1 - 0.5 * Math.abs(active[0]!.value - active[1]!.value)) : 0.6;
+    active.length > 1
+      ? Math.max(0, 1 - 0.5 * Math.abs(active[0]!.value - active[1]!.value))
+      : SCORING_CONFIG.confidence.singleSourceAgreement;
   const sourceQuality =
     active.reduce(
-      (sum, signal) => sum + PROVIDER_QUALITY[signal.provider] * weights[signal.provider],
+      (sum, signal) =>
+        sum + SCORING_CONFIG.sourceQuality[signal.provider] * weights[signal.provider],
       0,
     ) / availableWeight;
   const confidence = Math.max(
     0,
-    Math.min(1, 0.5 * coverage + 0.3 * agreement + 0.2 * sourceQuality),
+    Math.min(
+      1,
+      SCORING_CONFIG.confidence.coverageWeight * coverage +
+        SCORING_CONFIG.confidence.agreementWeight * agreement +
+        SCORING_CONFIG.confidence.sourceQualityWeight * sourceQuality,
+    ),
   );
   let label = confidenceLabel(confidence);
-  if (active.length < 3 && label === "HIGH") label = "MEDIUM";
+  if (active.length < SCORING_CONFIG.confidence.maxLabelledSourceCount && label === "HIGH") {
+    label = "MEDIUM";
+  }
 
   const scoredSignals = active.map((signal) => ({
     ...signal,
@@ -128,7 +136,7 @@ export function scoreRisk(
   const breadthNote = `Evidence from ${active.length} of ${Object.values(weights).filter((weight) => weight > 0).length} applicable sources. Confidence is capped at MEDIUM below three sources.`;
 
   return {
-    scoringVersion: profile === "INITIAL" ? "v0.1.0" : "v0.1.1-fallback",
+    scoringVersion: SCORING_CONFIG.versions[profile],
     profile,
     score,
     band,
