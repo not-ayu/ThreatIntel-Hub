@@ -164,7 +164,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] History list orders saved investigations newest first (`tests/investigation-service.test.js`, query contract test, 30 Nov)
 - [x] Detail projection reopens the stored result without collecting evidence (`tests/investigation-service.test.js`, injected-store contract test, 30 Nov)
 - [x] Delete requests investigation removal; schema cascade removes provider results (`tests/investigation-service.test.js`; `prisma/schema.prisma`, 30 Nov)
-- [ ] Delete leaves `provider_cache` untouched (explicit database assertion)
+- [x] Delete leaves `provider_cache` untouched (Neon dev-branch check: sentinel row count stayed 1 after deleting a DEMO investigation; temporary row cleanup returned count to 0, 30 Nov)
 - [x] Delete writes an audit tombstone containing no IOC value (`tests/investigation-service.test.js`, injected-store contract test, 30 Nov)
 - [x] ATT&CK seed file created with 20–40 Enterprise techniques (`src/modules/attack/techniques.ts`, 38 curated records, 30 Nov)
 - [ ] Seed loaded into `attack_techniques` idempotently (in-memory upsert test passes; actual Neon load remains pending)
