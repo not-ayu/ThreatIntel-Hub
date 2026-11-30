@@ -1,7 +1,8 @@
 import { env } from "../../config/env.js";
-import type { IocType, NormalizedIoc } from "../validation/ioc.js";
+import type { NormalizedIoc } from "../validation/ioc.js";
 import type { ProviderProfile, ProviderSignal } from "../scoring/risk.js";
 import { MockProvider } from "./mock.js";
+import { AbuseIpdbProvider } from "./abuseipdb.js";
 import { OtxProvider } from "./otx.js";
 import { VirusTotalProvider } from "./virustotal.js";
 import { fetchWithProviderCache } from "./cache.js";
@@ -44,39 +45,14 @@ export async function collectDemoEvidence(
   };
 }
 
-/**
- * AbuseIPDB is the documented fallback for the 12 December gate. Until that
- * decision is taken it is reported as gated and is never called.
- */
-class GatedAbuseIpdbProvider implements ThreatProvider {
-  readonly key = "abuseipdb" as const;
-
-  supports(type: IocType): boolean {
-    return type === "IP";
-  }
-
-  async fetch(): Promise<ProviderResult> {
-    return {
-      provider: "abuseipdb",
-      status: "NOT_CONFIGURED",
-      sourceMode: "LIVE",
-      fetchedAt: null,
-      latencyMs: null,
-      errorCode: "FALLBACK_GATED",
-      signals: [],
-      attackIds: [],
-      attackAssertions: [],
-      attribution: "AbuseIPDB fallback is gated to the 12 December decision point.",
-    };
-  }
-}
-
 export function liveProviders(ioc: NormalizedIoc, profile: ProviderProfile): ThreatProvider[] {
   const virustotal = new VirusTotalProvider(env.VIRUSTOTAL_API_KEY);
   if (profile === "INITIAL") {
     return [virustotal, new OtxProvider(env.OTX_API_KEY)];
   }
-  return ioc.type === "IP" ? [virustotal, new GatedAbuseIpdbProvider()] : [virustotal];
+  return ioc.type === "IP"
+    ? [virustotal, new AbuseIpdbProvider(env.ABUSEIPDB_API_KEY)]
+    : [virustotal];
 }
 
 function adapterFailure(provider: ThreatProvider): ProviderResult {

@@ -12,13 +12,13 @@ Use this file as the working control sheet. Tick items as they are genuinely com
 
 ## 0. Rules of use
 
-| Rule | Meaning |
-|---|---|
-| Tick only with evidence | Every tick should be reproducible: a test name, a screenshot, a command output, a file path |
-| One owner | One person ticks. No parallel edits to the checklist |
-| Gate dates are hard | A missed gate triggers a cut from §23 of the plan, not a schedule extension |
-| No new features after 23 Dec | After that date, bug fixes only |
-| Nothing is "live" unless verified | LIVE mode means real provider responses, confirmed by eye at least once |
+| Rule                              | Meaning                                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------- |
+| Tick only with evidence           | Every tick should be reproducible: a test name, a screenshot, a command output, a file path |
+| One owner                         | One person ticks. No parallel edits to the checklist                                        |
+| Gate dates are hard               | A missed gate triggers a cut from §23 of the plan, not a schedule extension                 |
+| No new features after 23 Dec      | After that date, bug fixes only                                                             |
+| Nothing is "live" unless verified | LIVE mode means real provider responses, confirmed by eye at least once                     |
 
 ---
 
@@ -142,7 +142,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Contract tests cover stubbed provider fixtures and all four IOC types; CI tests make no live provider calls (28 Nov)
 
 **Gate G2 (12 Dec, hard):** verify real responses and normalisation for the initial providers and decide whether OTX is viable for the planned workflow.
-**G2 decision (30 Nov, advanced from 12 Dec):** LIVE domain, URL, and SHA-256 lookups returned data from both VT and OTX. The IPv4 sample returned VT data but OTX timed out on three attempts, so OTX is not viable across all required types. Trigger the approved fallback: AbuseIPDB for IP only; VT alone for domain/URL/hash; curated heuristic ATT&CK mappings. G2 remains open until the AbuseIPDB live adapter is implemented, a key is configured locally, and the fallback IP path is verified. Outcomes are recorded in `docs/provider-shapes.md`.
+**G2 decision (30 Nov, advanced from 12 Dec):** LIVE domain, URL, and SHA-256 lookups returned data from both VT and OTX. The IPv4 sample returned VT data but OTX timed out on three attempts, so OTX is not viable across all required types. Trigger the approved fallback: AbuseIPDB for IP only; VT alone for domain/URL/hash; curated heuristic ATT&CK mappings. The AbuseIPDB adapter and stubbed contract tests are implemented. G2 remains open until an AbuseIPDB key is configured locally and its IP path is live-verified. The fallback ATT&CK heuristic remains unimplemented because the approved AbuseIPDB signal contains no technique evidence to map. Outcomes are recorded in `docs/provider-shapes.md`.
 **If OTX is not viable at G2:** swap OTX for AbuseIPDB (IP only), switch ATT&CK to the curated heuristic table, update type-specific acceptance checks to reflect the reduced provider coverage, and record the limitation. Do not keep claiming two-source domain, URL, or hash coverage.
 
 ---
@@ -392,40 +392,40 @@ Tick only when the criterion passes in the submission build.
 
 Fill in the actual observation. Do not copy the expected value.
 
-| # | Step | Expected | Observed | Pass |
-|---|---|---|---|---|
-| 1 | Log in | Session established | | |
-| 2 | Submit `185.220.101.1` | Accepted, investigation runs; DEMO result HIGH_RISK 69, MEDIUM confidence, 2 of 2 sources | | |
-| 3 | Wait for completion | Result within 12 s or clear timeout | | |
-| 4 | Confirm provider data | Initial profile: VT and OTX shown with statuses; fallback profile: VT + AbuseIPDB for IP, VT alone for non-IP | | |
-| 5 | Confirm normalised evidence | Two named signals with values | | |
-| 6 | Read the score | Score, band, confidence, breadth note | | |
-| 7 | Open the explanation | Contributions with weight and provider | | |
-| 8 | Check coverage | "2 of 2 applicable sources" | | |
-| 9 | Check ATT&CK | Techniques with source and date, or empty state | | |
-| 10 | Return to history | Investigation listed | | |
-| 11 | Reopen it | Identical result, same scoring version | | |
-| 12 | Delete it | Gone from history, tombstone written, cache intact | | |
-| 13 | Submit `10.0.0.1` and `203.0.113.10` | `422 PRIVATE_RANGE` with a clear reason; no provider call | | |
-| 14 | Disconnect network, submit a valid IOC | Graceful `PARTIAL` or error, no crash | | |
-| 15 | Switch to DEMO and repeat step 2 | Result with DEMO banner | | |
+| #   | Step                                   | Expected                                                                                                      | Observed | Pass |
+| --- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------- | ---- |
+| 1   | Log in                                 | Session established                                                                                           |          |      |
+| 2   | Submit `185.220.101.1`                 | Accepted, investigation runs; DEMO result HIGH_RISK 69, MEDIUM confidence, 2 of 2 sources                     |          |      |
+| 3   | Wait for completion                    | Result within 12 s or clear timeout                                                                           |          |      |
+| 4   | Confirm provider data                  | Initial profile: VT and OTX shown with statuses; fallback profile: VT + AbuseIPDB for IP, VT alone for non-IP |          |      |
+| 5   | Confirm normalised evidence            | Two named signals with values                                                                                 |          |      |
+| 6   | Read the score                         | Score, band, confidence, breadth note                                                                         |          |      |
+| 7   | Open the explanation                   | Contributions with weight and provider                                                                        |          |      |
+| 8   | Check coverage                         | "2 of 2 applicable sources"                                                                                   |          |      |
+| 9   | Check ATT&CK                           | Techniques with source and date, or empty state                                                               |          |      |
+| 10  | Return to history                      | Investigation listed                                                                                          |          |      |
+| 11  | Reopen it                              | Identical result, same scoring version                                                                        |          |      |
+| 12  | Delete it                              | Gone from history, tombstone written, cache intact                                                            |          |      |
+| 13  | Submit `10.0.0.1` and `203.0.113.10`   | `422 PRIVATE_RANGE` with a clear reason; no provider call                                                     |          |      |
+| 14  | Disconnect network, submit a valid IOC | Graceful `PARTIAL` or error, no crash                                                                         |          |      |
+| 15  | Switch to DEMO and repeat step 2       | Result with DEMO banner                                                                                       |          |      |
 
-Run date: __________  Build/commit: __________  Tester: __________
+Run date: __________ Build/commit: __________ Tester: __________
 
 ---
 
 ## 11. Freeze and cut-off log
 
-| Date | Freeze | Confirmed | Notes |
-|---|---|---|---|
-| 12 Dec | Provider scope | | |
-| 14 Dec | Data model | | |
-| 19 Dec | Backend features | | |
-| 23 Dec | UI features | | |
-| 27 Dec | Code (bug fixes only) | | |
-| 29 Dec | Content and screenshots | | |
-| 30 Dec 18:00 | Submission package | | |
-| 31 Dec | Submitted | | |
+| Date         | Freeze                  | Confirmed | Notes |
+| ------------ | ----------------------- | --------- | ----- |
+| 12 Dec       | Provider scope          |           |       |
+| 14 Dec       | Data model              |           |       |
+| 19 Dec       | Backend features        |           |       |
+| 23 Dec       | UI features             |           |       |
+| 27 Dec       | Code (bug fixes only)   |           |       |
+| 29 Dec       | Content and screenshots |           |       |
+| 30 Dec 18:00 | Submission package      |           |       |
+| 31 Dec       | Submitted               |           |       |
 
 ---
 
@@ -434,18 +434,19 @@ Run date: __________  Build/commit: __________  Tester: __________
 Record every cut at the moment it is made, with the date and the gate that triggered it. This becomes the limitations section of the report.
 
 | Date | Cut item | Trigger | Effect on submission |
-|---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
+| ---- | -------- | ------- | -------------------- |
+|      |          |         |                      |
+|      |          |         |                      |
+|      |          |         |                      |
 
 ---
 
 ## 13. Daily log
 
-| Date | Planned | Done | Blocked by | Hours | Next |
-|---|---|---|---|---|---|
+| Date        | Planned    | Done                                                                           | Blocked by                                            | Hours       | Next                                                              |
+| ----------- | ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
 | 25 Nov 2026 | P0 kickoff | Documentation, scope, AC tracker, environment choice, and risk review recorded | Provider keys unverified; Neon branch not provisioned | Not tracked | Owner confirms keys and provisions Neon, then records gate status |
+
 ---
 
 ## 14. Final pre-submission gate
@@ -465,4 +466,4 @@ All of the following must be true before the package is uploaded:
 
 ---
 
-*Checklist is the execution control sheet. Implementation is authorized and underway; the database-backed app and live provider integrations are not yet verified.*
+_Checklist is the execution control sheet. The database-backed app and LIVE VirusTotal/OTX paths have been verified; the approved AbuseIPDB IP fallback still needs a local key and one live verification. Implementation beyond the documented scope is not implied._

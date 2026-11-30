@@ -18,6 +18,7 @@ const schema = z.object({
   ABUSEIPDB_API_KEY: z.string().optional(),
   VIRUSTOTAL_DAILY_REQUEST_LIMIT: z.coerce.number().int().min(1).max(2_147_483_647).default(400),
   OTX_DAILY_REQUEST_LIMIT: z.coerce.number().int().min(1).max(2_147_483_647).default(100),
+  ABUSEIPDB_DAILY_REQUEST_LIMIT: z.coerce.number().int().min(1).max(2_147_483_647).default(100),
 });
 
 const parsed = schema.safeParse(process.env);

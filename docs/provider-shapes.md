@@ -48,11 +48,11 @@ Captured from the application result cards on 30 November 2026. These are
 normalized UI outcomes only; raw provider bodies and credentials were not
 retained.
 
-| IOC type and sample | VirusTotal | AlienVault OTX | Application result |
-| --- | --- | --- | --- |
-| IPv4 `185.220.101.1` | Returned data | `TIMEOUT` on 3 attempts | `PARTIAL`, score 17, confidence 66% on the captured result |
-| URL `https://example.com/` | Returned data | Returned data | `COMPLETE`, score 26, confidence 86% |
-| SHA-256 EICAR test hash | Returned data | Returned data | `COMPLETE`, score 92, confidence 94% |
+| IOC type and sample        | VirusTotal    | AlienVault OTX          | Application result                                         |
+| -------------------------- | ------------- | ----------------------- | ---------------------------------------------------------- |
+| IPv4 `185.220.101.1`       | Returned data | `TIMEOUT` on 3 attempts | `PARTIAL`, score 17, confidence 66% on the captured result |
+| URL `https://example.com/` | Returned data | Returned data           | `COMPLETE`, score 26, confidence 86%                       |
+| SHA-256 EICAR test hash    | Returned data | Returned data           | `COMPLETE`, score 92, confidence 94%                       |
 
 The OTX IPv4 path timed out on three attempts, while the previously recorded
 LIVE `example.com` domain sample and the URL and SHA-256 samples returned data
@@ -60,4 +60,7 @@ from both providers. This makes OTX unreliable for the complete four-type V0.1
 workflow; no more retries are recommended for this sample. The approved G2
 fallback is therefore required: AbuseIPDB for IP only, VirusTotal alone for
 domain/URL/hash, and curated heuristic ATT&CK mapping. The AbuseIPDB live
-adapter/key verification remains open.
+adapter and stubbed contract tests are implemented, but key configuration and
+live IP verification remain open. AbuseIPDB's approved score signal alone
+does not identify ATT&CK techniques, so a defensible fallback heuristic still
+needs to be specified before one can be shown.

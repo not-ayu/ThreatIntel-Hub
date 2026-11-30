@@ -9,6 +9,7 @@ const MAX_TTL_MS = 24 * HOUR_MS;
 const PROVIDER_TTL_MS: Partial<Record<ProviderResult["provider"], number>> = {
   virustotal: 12 * HOUR_MS,
   otx: 6 * HOUR_MS,
+  abuseipdb: 12 * HOUR_MS,
 };
 
 const CACHEABLE_STATUSES = new Set(["OK_WITH_DATA", "OK_NO_DATA"]);
