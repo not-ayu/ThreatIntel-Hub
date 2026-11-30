@@ -41,3 +41,20 @@ These observations are one-time samples, not a guarantee that provider fields
 or account behavior will never change. The 12 December OTX viability gate
 remains in force. No credentials or full provider payloads are stored in this
 document.
+
+## Additional LIVE normalizer checks
+
+Captured from the application result cards on 30 November 2026. These are
+normalized UI outcomes only; raw provider bodies and credentials were not
+retained.
+
+| IOC type and sample | VirusTotal | AlienVault OTX | Application result |
+| --- | --- | --- | --- |
+| IPv4 `185.220.101.1` | Returned data | `TIMEOUT` | `PARTIAL`, score 17, confidence 66% |
+| URL `https://example.com/` | Returned data | Returned data | `COMPLETE`, score 26, confidence 86% |
+| SHA-256 EICAR test hash | Returned data | Returned data | `COMPLETE`, score 92, confidence 94% |
+
+The IPv4 observation is one timeout and is not enough by itself to distinguish
+a transient failure from OTX IP-path viability. Recheck it once under G2 before
+deciding whether to retain OTX for the full V0.1 workflow. The previously
+recorded LIVE `example.com` domain sample returned data from both providers.

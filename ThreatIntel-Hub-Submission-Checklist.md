@@ -142,6 +142,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Contract tests cover stubbed provider fixtures and all four IOC types; CI tests make no live provider calls (28 Nov)
 
 **Gate G2 (12 Dec, hard):** verify real responses and normalisation for the initial providers and decide whether OTX is viable for the planned workflow.
+**G2 progress (30 Nov):** LIVE URL and SHA-256 lookups returned data from both VT and OTX; the IPv4 lookup returned VT data but OTX timed out. One controlled IPv4 retry is needed before deciding OTX's full-type viability. Outcomes are recorded in `docs/provider-shapes.md`; G2 remains open.
 **If OTX is not viable at G2:** swap OTX for AbuseIPDB (IP only), switch ATT&CK to the curated heuristic table, update type-specific acceptance checks to reflect the reduced provider coverage, and record the limitation. Do not keep claiming two-source domain, URL, or hash coverage.
 
 ---
