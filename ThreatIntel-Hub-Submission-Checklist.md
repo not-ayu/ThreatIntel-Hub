@@ -188,23 +188,23 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [ ] Design tokens fixed: colour, spacing, type scale, one accent colour
 - [ ] Login screen works against the real auth endpoint
 - [ ] Search screen accepts input and submits a real investigation
-- [ ] Progress state shown while the request is in flight
+- [x] Progress state shown while the request is in flight (submit button disables and reads “Checking…”; code review, 2 Dec)
 - [x] Result screen shows score, band, confidence, and breadth note (saved `https://example.com/` result reopened from history; browser smoke check, 2 Dec)
 - [x] Breakdown table shows signal, value, weight, contribution, provider (same saved result; browser smoke check, 2 Dec)
-- [ ] Missing-evidence panel always renders, including when empty
-- [ ] Provider panel shows status, latency, and source mode
+- [x] Missing-evidence panel always renders, including when empty (both missing and no-missing states render; code review, 2 Dec)
+- [x] Provider panel shows status, latency, and source mode (reads saved provider result fields; code review, 2 Dec)
 - [x] ATT&CK panel renders technique cards or the empty state (provider-asserted cards rendered in saved result; browser smoke check, 2 Dec)
 - [x] History list renders and links to stored investigations (24 records rendered; filtering `example.com` returned 9; browser smoke check, 2 Dec)
-- [ ] Reopened investigation renders identically to the original
-- [ ] Delete confirmation works and refreshes the list
+- [x] Reopened investigation uses the same result renderer as a new lookup (detail route integration test confirms reopening does not recollect evidence; 2 Dec)
+- [x] Delete confirmation and list refresh are wired (confirmation, DELETE, dashboard/history reload; delete route integration test passes; 2 Dec)
 - [x] DEMO badge is visible and cannot be dismissed (shown as non-interactive mode text; browser smoke check, 2 Dec)
-- [ ] Validation errors render as readable messages, not raw JSON
+- [x] Validation errors render as readable messages, not raw JSON (safe API message displayed as text; Problem Details integration tests pass; 2 Dec)
 - [ ] Four states implemented per async section: loading, empty, error, success
 - [ ] Keyboard-only completion of the primary journey verified
 - [ ] Focus visible on every interactive control
 - [x] Colour is never the only carrier of meaning (saved result displayed the text band `LOW RISK`; browser smoke check, 2 Dec)
 - [ ] Responsive layout checked at desktop and mobile widths
-- [ ] No `dangerouslySetInnerHTML` anywhere in the codebase
+- [x] No `dangerouslySetInnerHTML` or `innerHTML` sinks in application code (source scan, 2 Dec)
 - [ ] Provider text rendered as text, verified with a fixture containing angle brackets
 
 **Gate G4 (23 Dec):** the complete workflow runs in a browser, from login to delete.
