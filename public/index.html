@@ -33,28 +33,28 @@
       <main class="main-area">
         <section class="login-gate" id="login-gate">
           <header class="login-bar">
-            <div class="brand"><svg class="logo" viewBox="75 162 420 420" aria-hidden="true" fill="none" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path d="M200 394C222 330 248 286 308 284C366 284 382 325 402 396M115 515C123 445 142 398 190 395C238 396 266 440 275 475V520M275 475C298 430 324 403 364 402C420 408 452 462 455 498C456 525 444 535 422 533L115 515" stroke="#141416"/><path d="M235 212C225 249 247 281 308 284C365 281 386 247 375 209" stroke="#d97757"/></svg><span>ThreatIntel</span></div>
+            <div class="brand login-brand"><svg class="logo" viewBox="75 162 420 420" aria-hidden="true" fill="none" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path d="M200 394C222 330 248 286 308 284C366 284 382 325 402 396M115 515C123 445 142 398 190 395C238 396 266 440 275 475V520M275 475C298 430 324 403 364 402C420 408 452 462 455 498C456 525 444 535 422 533L115 515" stroke="#fff"/><path d="M235 212C225 249 247 281 308 284C365 281 386 247 375 209" stroke="#e8662f"/></svg><span>ThreatIntel</span></div>
             <div class="login-actions">
+              <span class="login-workspace">Private workspace</span>
               <button class="link-button theme-toggle" id="theme-toggle-login" type="button" aria-label="Switch to dark mode" aria-pressed="false">Dark mode</button>
               <button class="link-button" id="login-about" type="button">Data handling</button>
             </div>
           </header>
           <div class="login-body">
-            <h1>ThreatIntel Hub</h1>
-            <p>Know what the evidence says. Sign in with your workspace passphrase to open your investigations.</p>
+            <div class="login-badge">Private · read-only · never probes your indicator</div>
+            <h1>Know what the evidence says <span>before you decide.</span></h1>
+            <p>Check an IP, domain, URL or hash across trusted sources. Every score shows what was checked, what was missing and how it was formed.</p>
             <form id="login-form">
               <label for="passphrase">Workspace passphrase</label>
-              <input id="passphrase" type="password" autocomplete="current-password" placeholder="Passphrase" required minlength="1" />
-              <button class="login-button" type="submit">Open workspace</button>
+              <div class="login-row">
+                <input id="passphrase" type="password" autocomplete="current-password" placeholder="Enter your passphrase" required minlength="1" />
+                <button class="login-button" type="submit">Open workspace →</button>
+              </div>
               <div class="form-error" id="login-error" role="alert"></div>
             </form>
             <div class="secure-note">Session protected · No secrets stored in your browser</div>
           </div>
-          <div class="paper-stack">
-            <article class="paper p1"><p>See what was checked and what was missing</p><small>Provider coverage</small></article>
-            <article class="paper p2"><p>Know how every risk score was formed</p><small>Score contribution</small></article>
-            <article class="paper p3"><p>Read risk and confidence separately</p><small>Evidence confidence</small></article>
-          </div>
+          <footer class="login-trust"><span>Checks indicators through</span><strong>VirusTotal</strong><strong>AlienVault OTX</strong><strong>AbuseIPDB</strong></footer>
         </section>
 
         <div class="workspace-view hidden" id="workspace-view">

@@ -1089,25 +1089,36 @@ function renderInvestigation(data) {
   const coverage = resultCard("Provider coverage", "", "coverage-card");
   for (const provider of providers) {
     const row = node("div", "provider-chip");
+    const statusText =
+      provider.status === "OK_WITH_DATA"
+        ? "Returned data"
+        : provider.status === "OK_NO_DATA"
+          ? "No matching record"
+          : pretty(provider.status);
+    const latencyText =
+      typeof provider.latencyMs === "number" && Number.isFinite(provider.latencyMs)
+        ? `${provider.latencyMs} ms`
+        : "Latency unavailable";
+    const sourceMode = provider.sourceMode || data.dataMode || "UNKNOWN";
     row.append(
       node("span", "", providerNames[provider.key] || provider.key),
-      node(
-        "small",
-        "",
-        provider.status === "OK_WITH_DATA" ? "Returned data" : pretty(provider.status),
-      ),
+      node("small", "", `${statusText} · ${latencyText} · ${sourceMode}`),
     );
     coverage.append(row);
   }
   const missing = Array.isArray(data.missing) ? data.missing : [];
-  if (missing.length)
-    coverage.append(
-      node(
-        "p",
-        "center-note left",
-        `Missing score signals: ${missing.join(", ")}. Missing data does not count as zero.`,
-      ),
-    );
+  const missingPanel = node("section", "missing-panel");
+  missingPanel.append(node("h3", "", "Missing evidence"));
+  missingPanel.append(
+    node(
+      "p",
+      "center-note left",
+      missing.length
+        ? `Missing score signals: ${missing.join(", ")}. Missing data does not count as zero.`
+        : "No score signals are missing for this lookup.",
+    ),
+  );
+  coverage.append(missingPanel);
   const attack = resultCard(
     "MITRE ATT&CK context",
     "Provider-asserted · not independently verified",

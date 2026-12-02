@@ -184,25 +184,25 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 
 ## 5. Phase 4 — Frontend and integration (20–24 December)
 
-- [ ] Frontend shell builds and serves from the backend or a static dev server
+- [x] Frontend shell builds and serves from the backend (`http://127.0.0.1:3000/`, DEMO; browser smoke check, 2 Dec)
 - [ ] Design tokens fixed: colour, spacing, type scale, one accent colour
 - [ ] Login screen works against the real auth endpoint
 - [ ] Search screen accepts input and submits a real investigation
 - [ ] Progress state shown while the request is in flight
-- [ ] Result screen shows score, band, confidence, and breadth note
-- [ ] Breakdown table shows signal, value, weight, contribution, provider
+- [x] Result screen shows score, band, confidence, and breadth note (saved `https://example.com/` result reopened from history; browser smoke check, 2 Dec)
+- [x] Breakdown table shows signal, value, weight, contribution, provider (same saved result; browser smoke check, 2 Dec)
 - [ ] Missing-evidence panel always renders, including when empty
 - [ ] Provider panel shows status, latency, and source mode
-- [ ] ATT&CK panel renders technique cards or the empty state
-- [ ] History list renders and links to stored investigations
+- [x] ATT&CK panel renders technique cards or the empty state (provider-asserted cards rendered in saved result; browser smoke check, 2 Dec)
+- [x] History list renders and links to stored investigations (24 records rendered; filtering `example.com` returned 9; browser smoke check, 2 Dec)
 - [ ] Reopened investigation renders identically to the original
 - [ ] Delete confirmation works and refreshes the list
-- [ ] DEMO badge is visible and cannot be dismissed
+- [x] DEMO badge is visible and cannot be dismissed (shown as non-interactive mode text; browser smoke check, 2 Dec)
 - [ ] Validation errors render as readable messages, not raw JSON
 - [ ] Four states implemented per async section: loading, empty, error, success
 - [ ] Keyboard-only completion of the primary journey verified
 - [ ] Focus visible on every interactive control
-- [ ] Colour is never the only carrier of meaning (band text always present)
+- [x] Colour is never the only carrier of meaning (saved result displayed the text band `LOW RISK`; browser smoke check, 2 Dec)
 - [ ] Responsive layout checked at desktop and mobile widths
 - [ ] No `dangerouslySetInnerHTML` anywhere in the codebase
 - [ ] Provider text rendered as text, verified with a fixture containing angle brackets
