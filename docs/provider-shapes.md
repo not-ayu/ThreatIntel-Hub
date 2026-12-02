@@ -60,7 +60,12 @@ from both providers. This makes OTX unreliable for the complete four-type V0.1
 workflow; no more retries are recommended for this sample. The approved G2
 fallback is therefore required: AbuseIPDB for IP only, VirusTotal alone for
 domain/URL/hash, and curated heuristic ATT&CK mapping. The AbuseIPDB live
-adapter and stubbed contract tests are implemented, but key configuration and
-live IP verification remain open. AbuseIPDB's approved score signal alone
-does not identify ATT&CK techniques, so a defensible fallback heuristic still
-needs to be specified before one can be shown.
+adapter and stubbed contract tests are implemented. The fallback IP path was
+live-verified on 2 December 2026 using `185.220.101.1`: the UI showed both
+VirusTotal and AbuseIPDB as `Returned data`, with `COMPLETE`, `SUSPICIOUS 50`,
+and `MEDIUM` confidence at 85%. The displayed score contribution was 10.1
+points from VirusTotal (17% signal, 60% weight) and 40 points from AbuseIPDB
+(100% signal, 40% weight). No ATT&CK techniques were asserted. This confirms
+the provider fallback path; AbuseIPDB's score alone does not identify ATT&CK
+techniques, so a defensible fallback heuristic still needs to be specified
+before one can be shown.

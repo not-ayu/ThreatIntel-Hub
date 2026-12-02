@@ -142,7 +142,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Contract tests cover stubbed provider fixtures and all four IOC types; CI tests make no live provider calls (28 Nov)
 
 **Gate G2 (12 Dec, hard):** verify real responses and normalisation for the initial providers and decide whether OTX is viable for the planned workflow.
-**G2 decision (30 Nov, advanced from 12 Dec):** LIVE domain, URL, and SHA-256 lookups returned data from both VT and OTX. The IPv4 sample returned VT data but OTX timed out on three attempts, so OTX is not viable across all required types. Trigger the approved fallback: AbuseIPDB for IP only; VT alone for domain/URL/hash; curated heuristic ATT&CK mappings. The AbuseIPDB adapter and stubbed contract tests are implemented. G2 remains open until an AbuseIPDB key is configured locally and its IP path is live-verified. The fallback ATT&CK heuristic remains unimplemented because the approved AbuseIPDB signal contains no technique evidence to map. Outcomes are recorded in `docs/provider-shapes.md`.
+**G2 decision (30 Nov, advanced from 12 Dec):** LIVE domain, URL, and SHA-256 lookups returned data from both VT and OTX. The IPv4 sample returned VT data but OTX timed out on three attempts, so OTX is not viable across all required types. Trigger the approved fallback: AbuseIPDB for IP only; VT alone for domain/URL/hash; curated heuristic ATT&CK mappings. The AbuseIPDB adapter and stubbed contract tests are implemented, and the fallback IP path was live-verified on 2 Dec: VT + AbuseIPDB returned data for `185.220.101.1` (COMPLETE, SUSPICIOUS 50, MEDIUM confidence 85%). The fallback ATT&CK heuristic remains unimplemented because the approved AbuseIPDB signal contains no technique evidence to map; keep that as an open limitation. Outcomes are recorded in `docs/provider-shapes.md`.
 **If OTX is not viable at G2:** swap OTX for AbuseIPDB (IP only), switch ATT&CK to the curated heuristic table, update type-specific acceptance checks to reflect the reduced provider coverage, and record the limitation. Do not keep claiming two-source domain, URL, or hash coverage.
 
 ---
@@ -466,4 +466,4 @@ All of the following must be true before the package is uploaded:
 
 ---
 
-_Checklist is the execution control sheet. The database-backed app and LIVE VirusTotal/OTX paths have been verified; the approved AbuseIPDB IP fallback still needs a local key and one live verification. Implementation beyond the documented scope is not implied._
+_Checklist is the execution control sheet. The database-backed app, LIVE VirusTotal/OTX paths, and approved AbuseIPDB IP fallback have been verified. The fallback ATT&CK heuristic remains an open limitation; implementation beyond the documented scope is not implied._
