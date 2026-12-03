@@ -9,6 +9,7 @@ import { env } from "./config/env.js";
 import { prisma } from "./db/prisma.js";
 import { sendProblem } from "./http/problem.js";
 import { ATTACK_VERSION, CURATED_TECHNIQUES } from "./modules/attack/techniques.js";
+import { createLoginFailureLimiter } from "./modules/auth/login-rate-limit.js";
 import {
   clearSession,
   hasValidSession,
@@ -32,6 +33,7 @@ const idSchema = z.string().uuid();
 
 export async function buildApp(): Promise<FastifyInstance> {
   const publicRoot = join(process.cwd(), "public");
+  const loginFailureLimiter = createLoginFailureLimiter(env.LOGIN_RATE_LIMIT_MAX);
   const app = Fastify({
     logger:
       env.NODE_ENV === "test"
@@ -129,15 +131,29 @@ export async function buildApp(): Promise<FastifyInstance> {
   app.post(
     "/api/auth/login",
     {
-      config: { rateLimit: { max: 5, timeWindow: 15 * 60 * 1000 } },
-      preHandler: [requireSameOrigin],
+      preHandler: [
+        requireSameOrigin,
+        async (request, reply) => {
+          if (loginFailureLimiter.isLimited(request.ip)) {
+            return sendProblem(
+              reply,
+              429,
+              "RATE_LIMITED",
+              "Too many requests. Try again later.",
+            );
+          }
+        },
+      ],
     },
     async (request, reply) => {
       const parsed = loginSchema.safeParse(request.body);
       if (!parsed.success)
         return sendProblem(reply, 400, "INVALID_REQUEST", "Passphrase is required.");
-      if (!verifyPassphrase(parsed.data.passphrase))
+      if (!verifyPassphrase(parsed.data.passphrase)) {
+        loginFailureLimiter.recordFailure(request.ip);
         return sendProblem(reply, 401, "INVALID_CREDENTIALS", "Passphrase is incorrect.");
+      }
+      loginFailureLimiter.reset(request.ip);
       issueSession(reply);
       return reply.code(200).send({ authenticated: true });
     },

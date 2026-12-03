@@ -121,7 +121,18 @@ test("history queries newest first and detail reopens without collecting evidenc
     attackMappings: [],
     createdAt: new Date("2026-11-29T10:00:00.000Z"),
     completedAt: null,
-    providerResults: [],
+    providerResults: [
+      {
+        providerKey: "virustotal",
+        status: "OK_WITH_DATA",
+        sourceMode: "DEMO",
+        latencyMs: 4,
+        fetchedAt: new Date("2026-11-29T10:00:00.000Z"),
+        errorCode: null,
+        signals: [],
+        attribution: "VirusTotal",
+      },
+    ],
   };
   const newer = { ...older, id: "newer", createdAt: new Date("2026-11-30T10:00:00.000Z") };
   let query;
@@ -144,6 +155,19 @@ test("history queries newest first and detail reopens without collecting evidenc
     history.map((item) => item.id),
     ["newer", "older"],
   );
+  assert.equal(history[0].ioc.value, "example.net");
+  assert.equal(history[0].ioc.normalised, "example.net");
+  assert.equal(history[0].ioc.type, "DOMAIN");
+  assert.equal(history[0].status, "COMPLETE");
+  assert.equal(history[0].score, 0);
+  assert.equal(history[0].band, "CLEAN");
+  assert.equal(history[0].confidenceLabel, "MEDIUM");
+  assert.equal(history[0].dataMode, "DEMO");
+  assert.deepEqual(history[0].breakdown.signals, []);
+  assert.deepEqual(history[0].missing, []);
+  assert.equal(history[0].providers[0].key, "virustotal");
+  assert.equal(history[0].providers[0].status, "OK_WITH_DATA");
+  assert.deepEqual(history[0].attackMappings, []);
   assert.deepEqual(reopened, history[0]);
 });
 

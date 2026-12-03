@@ -155,11 +155,6 @@ h1,h2,p{margin:0}h2{font-size:16px;font-weight:600}
 .login-button:hover{background:#2743ad}
 .login-body .form-error{margin:-4px 0 0}
 .secure-note{font-size:13px;color:var(--mute)}
-.paper-stack{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;row-gap:12px;width:100%;max-width:900px;padding:48px 24px}
-.paper{flex:0 1 330px;padding:22px 24px;border:7px solid #e9e9ec;border-radius:24px;background:#fff}
-.paper p{font-size:17px;line-height:1.4;color:#3d3d42}
-.paper small{display:block;margin-top:14px;font-size:14px;color:var(--mute)}
-.p1{transform:rotate(-5deg);margin-right:-40px}.p2{position:relative;z-index:1;transform:rotate(3deg);margin-top:40px}.p3{transform:rotate(6deg);margin-left:-40px}
 
 @media(max-width:960px){.grid.lead,.grid.split,.grid.two{grid-template-columns:minmax(0,1fr)}.history-row{grid-template-columns:minmax(0,1fr) auto auto}.history-type,.history-date{display:none}}
 @media(max-width:600px){
@@ -169,7 +164,7 @@ h1,h2,p{margin:0}h2{font-size:16px;font-weight:600}
 .search-form{flex-direction:column}.search-form input{flex:none;width:100%}
 .history-row{grid-template-columns:minmax(0,1fr) auto;padding:10px 0}.history-ioc{grid-column:1/-1}
 .history-toolbar form{width:100%}.history-toolbar input{flex:1;width:auto}
-.login-body h1{font-size:46px}.paper{margin:0}.range button{padding:0 11px}.big-number{font-size:52px}
+.login-body h1{font-size:46px}.range button{padding:0 11px}.big-number{font-size:52px}
 }
 @media(prefers-reduced-motion:no-preference){
 html{scroll-behavior:smooth}
@@ -207,9 +202,6 @@ html.theme-transition,html.theme-transition body,html.theme-transition body *{
 :root[data-theme="dark"] .mode-pill.live{background:#15372b;color:#a6f0cc}
 :root[data-theme="dark"] .login-gate{background:var(--bg)}
 :root[data-theme="dark"] .login-body>p,:root[data-theme="dark"] .login-body label{color:#c4bbcf}
-:root[data-theme="dark"] .paper{background:#1b1510;border-color:#3b2d22}
-:root[data-theme="dark"] .paper p{color:#f2edf7}
-:root[data-theme="dark"] .paper small{color:#b8afc3}
 :root[data-theme="dark"] .card,:root[data-theme="dark"] .alert-card,:root[data-theme="dark"] .data-panel{background:var(--card);border-color:var(--line);color:var(--ink)}
 :root[data-theme="dark"] .search-form input,:root[data-theme="dark"] .history-toolbar input,:root[data-theme="dark"] .login-body input{background:#100d0a;color:var(--ink);border-color:#554437}
 :root[data-theme="dark"] .search-form input::placeholder,:root[data-theme="dark"] .history-toolbar input::placeholder{color:#aaa0b7;opacity:1}
@@ -288,12 +280,12 @@ html.theme-transition,html.theme-transition body,html.theme-transition body *{
   isolation:isolate;
   display:grid;
   grid-template-columns:minmax(0,1fr);
-  grid-template-rows:24px 48px 20px;
+  grid-template-rows:24px 48px auto;
   align-content:space-between;
   gap:0;
   width:min(520px,calc(100vw - 48px));
   max-width:520px;
-  height:140px;
+  min-height:140px;
   margin-top:10px;
   padding:12px;
   border-radius:14px;
@@ -363,10 +355,10 @@ html.theme-transition,html.theme-transition body,html.theme-transition body *{
 @keyframes login-card-intro{
   0%,25%{background-color:#ffffff00;box-shadow:none}
   60%{background-color:#ffffff99;box-shadow:0 20px 60px #0003}
-  100%{background-color:#fff;box-shadow:0 20px 60px #0006}
+  100%{background-color:#ffffffb3;box-shadow:0 20px 60px #0006}
 }
 @keyframes login-card-loop{
-  0%,16%,100%{background-color:#fff;box-shadow:0 20px 60px #0006}
+  0%,16%,100%{background-color:#ffffffb3;box-shadow:0 20px 60px #0006}
   2%{background-color:#ffffff00;box-shadow:none}
   9%{background-color:#ffffff99;box-shadow:0 20px 60px #0003}
 }
@@ -377,7 +369,7 @@ html.theme-transition,html.theme-transition body,html.theme-transition body *{
   #login-form::before,#login-form::after{animation:login-blueprint-intro 2.5s ease-out both,login-blueprint-loop 12s 14s infinite}
   #login-form:hover:not(:has(#passphrase:focus)){animation:login-card-intro 2.5s ease-out 1 both}
   #login-form:hover:not(:has(#passphrase:focus))::before,#login-form:hover:not(:has(#passphrase:focus))::after{animation:login-blueprint-intro 2.5s ease-out 1 both}
-  #login-form:has(#passphrase:focus){animation:none;background:#fff;box-shadow:0 20px 60px #0006}
+  #login-form:has(#passphrase:focus){animation:none;background:#ffffffd9;box-shadow:0 20px 60px #0006}
   #login-form:has(#passphrase:focus)::before,#login-form:has(#passphrase:focus)::after{animation:none;opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
@@ -393,7 +385,7 @@ html.theme-transition,html.theme-transition body,html.theme-transition body *{
   .login-body{padding:38px 24px 24px;gap:16px}
   .login-body h1{font-size:clamp(36px,10vw,46px)}
   .login-body>p{font-size:15px}
-  .login-body form{height:188px;grid-template-rows:24px 104px 20px}
+  .login-body form{min-height:188px;grid-template-rows:24px 104px auto}
   .login-row{flex-direction:column;gap:8px}
   .login-button{width:100%}
   #login-form::after{
@@ -411,9 +403,302 @@ html.theme-transition,html.theme-transition body,html.theme-transition body *{
   .login-trust{gap:10px 18px;padding:22px 16px 28px}
   .login-trust span{flex-basis:100%;max-width:none;text-align:center}
 }
-@media(max-width:600px){.login-actions{margin-left:auto}}
 :root[data-theme="dark"] .login-gate{background:linear-gradient(180deg,#070403 0%,#1a0b04 18%,#7a2f0c 45%,#e8662f 68%,#f6b48a 84%,#fff 100%)}
 :root[data-theme="dark"] .login-body>p{color:#fff}
 :root[data-theme="dark"] .login-body label{color:#5c5c63}
 :root[data-theme="dark"] .login-workspace,:root[data-theme="dark"] .login-actions .link-button{color:#fff}
 :root[data-theme="dark"] .secure-note{color:#32160b}
+
+
+/* ===== Liquid glass nav and toggles (append at the END of app.css) ===== */
+:root{
+  --glass-bg:linear-gradient(180deg,#ffffff73,#ffffff29);
+  --glass-edge:#ffffffb3;
+  --glass-shadow:0 8px 28px #1a0b0433,0 1px 2px #1a0b041f;
+  --glass-shine:inset 0 1px 1px #ffffffe6,inset 0 -1px 1px #ffffff40,inset 0 0 14px #ffffff2e;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+/* the header must stay on top so page content slides under the glass */
+.sidebar{position:sticky;top:0;z-index:20}
+.sidebar{
+  box-sizing:border-box;
+  width:auto;
+  max-width:none;
+  margin-left:calc(50% - 50vw);
+  margin-right:calc(50% - 50vw);
+  padding-left:clamp(16px,3.5vw,56px);
+  padding-right:clamp(16px,3.5vw,56px);
+}
+
+.main-nav,.range{
+  position:relative;gap:3px;padding:5px;border-radius:999px;
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.05);
+  backdrop-filter:blur(18px) saturate(190%) brightness(1.05);
+  border:1px solid var(--glass-edge);
+  box-shadow:var(--glass-shadow),var(--glass-shine);
+}
+/* soft light streak across the top, like light on a curved surface */
+.main-nav::before,.range::before{
+  content:"";position:absolute;inset:1px 14px auto;height:42%;border-radius:999px;
+  background:linear-gradient(180deg,#ffffff8c,#ffffff00);pointer-events:none;
+}
+
+.nav-item,.range button{
+  position:relative;border:0;border-radius:999px;background:transparent;
+  color:#2b2b30;font-weight:600;
+  transition:transform .35s var(--spring),background .3s,box-shadow .3s,color .2s;
+}
+.nav-item:hover,.range button:hover{background:#ffffff59;color:#141416}
+.nav-item:active,.range button:active{transform:scale(.94)}
+
+/* the selected item is a drop of liquid glass */
+.nav-item.active,.range button.active{
+  color:#141416;
+  background:linear-gradient(180deg,#ffffffd9,#ffffff8c);
+  box-shadow:0 4px 14px #1a0b0433,inset 0 1px 1px #fff,inset 0 -2px 4px #ffffff80,inset 0 0 0 1px #ffffffa6;
+  transform:scale(1.02);
+}
+.nav-item.active:active,.range button.active:active{transform:scale(.96)}
+
+/* other glass pieces */
+.mode-pill,.chip{
+  background:var(--glass-bg);border:1px solid var(--glass-edge);
+  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  box-shadow:var(--glass-shine);
+}
+
+/* browsers without backdrop-filter get a plain frosted pill */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .main-nav,.range{background:#f1f1f3f2}
+}
+@media(prefers-reduced-motion:reduce){.nav-item,.range button{transition:none}.nav-item.active,.range button.active{transform:none}}
+@media(prefers-reduced-transparency:reduce){.main-nav,.range{-webkit-backdrop-filter:none;backdrop-filter:none;background:#f1f1f3}}
+
+/* ===== Whole-site liquid glass theme ===== */
+/* glass needs colour behind it, so the page gets a soft fixed colour field */
+body{background:#f3efec}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(520px 420px at 8% 12%,#ffb98f99,transparent 70%),radial-gradient(560px 460px at 92% 18%,#f6a06e88,transparent 70%),radial-gradient(620px 480px at 70% 95%,#ffd9a8a6,transparent 70%),radial-gradient(480px 380px at 5% 90%,#e88a5c70,transparent 70%)}
+.sidebar{background:linear-gradient(180deg,#f3efecdd,#f3efec00);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+
+/* cards */
+.card,.alert-card,.provider-chip,.data-grid article{
+  background:linear-gradient(160deg,#ffffffb8,#ffffff73);
+  border:1px solid #ffffffcc;
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:0 10px 34px #3a1a0a1f,var(--glass-shine);
+}
+.alert-card{overflow:hidden}
+.gradient{background:linear-gradient(145deg,#f6b383d9,#ffd9a8d9 55%,#f4a582d9);border:1px solid #ffffffb3;box-shadow:0 10px 34px #3a1a0a26,var(--glass-shine)}
+.data-panel{background:linear-gradient(160deg,#ffffffd9,#ffffffa6);border:1px solid #fff;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:0 24px 70px #3a1a0a40,var(--glass-shine)}
+.data-grid article{box-shadow:var(--glass-shine)}
+
+/* buttons */
+.primary-button{
+  background:linear-gradient(180deg,#e8662f,#b8421a);border:1px solid #ffffff59;color:#fff;
+  box-shadow:0 8px 20px #b8421a40,inset 0 1px 1px #ffffff66,inset 0 -2px 4px #00000040;
+  transition:transform .35s var(--spring),box-shadow .3s,filter .2s}
+.primary-button:hover{background:linear-gradient(180deg,#f07843,#c4491a);filter:brightness(1.04)}
+.primary-button:active{transform:scale(.95)}
+.ghost-button,.row-action,.history-toolbar button{
+  background:linear-gradient(180deg,#ffffffd9,#ffffff80);border:1px solid #ffffffe6;
+  box-shadow:0 3px 10px #3a1a0a1a,inset 0 1px 1px #fff;
+  transition:transform .35s var(--spring),box-shadow .3s,border-color .2s}
+.ghost-button:active,.row-action:active,.history-toolbar button:active{transform:scale(.94)}
+.link-button{border-radius:999px;padding:0 12px;transition:background .2s,transform .35s var(--spring)}
+.link-button:hover{background:#ffffff80;text-decoration:none}
+.link-button:active{transform:scale(.94)}
+
+/* inputs: inset glass */
+.search-form input,.history-toolbar input{
+  background:linear-gradient(180deg,#ffffff8c,#ffffffd9);border:1px solid #ffffffe6;
+  box-shadow:inset 0 2px 5px #3a1a0a1f,0 1px 0 #ffffffb3;transition:box-shadow .25s}
+.search-form input:focus,.history-toolbar input:focus{border-color:#e8662f;outline:0;box-shadow:inset 0 2px 5px #3a1a0a1f,0 0 0 3px #e8662f4d}
+
+/* tags and rows */
+.status-tag,.attack-id{border:1px solid #ffffffb3;box-shadow:inset 0 1px 1px #ffffffb3,0 2px 6px #3a1a0a14}
+.history-row{border-top:1px solid #ffffff99;transition:background .2s}
+.history-row:hover{background:#ffffff59;border-radius:14px}
+.range button.active,.nav-item.active{color:#141416}
+.bar-track,.chip{background:#ffffff8c;box-shadow:inset 0 1px 2px #3a1a0a1a}
+.disclaimer{background:#ffffff4d;border-color:#ffffffb3}
+
+/* login: glass card over the orange field */
+form#login-form{background-color:#ffffffb3;background-image:none;border:1px solid #ffffffd9;-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:0 20px 60px #0005,var(--glass-shine)}
+.login-body input{background:linear-gradient(180deg,#ffffff8c,#ffffffd9);box-shadow:inset 0 2px 5px #3a1a0a1f}
+.login-button{background:linear-gradient(180deg,#d9622b,#b8421a);border:1px solid #ffffff59;box-shadow:0 8px 20px #b8421a66,inset 0 1px 1px #ffffff80,inset 0 -2px 4px #00000040;transition:transform .35s var(--spring)}
+.login-button:active{transform:scale(.96)}
+@media(prefers-reduced-transparency:reduce){.card,.alert-card,.provider-chip,.data-grid article,.data-panel,form#login-form{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}}
+
+/* Warm orange glass tint, including the user's saved dark theme. */
+:root[data-theme="dark"] body{background:#100d0a}
+:root[data-theme="dark"] body::before{background:radial-gradient(520px 420px at 8% 12%,#e8662f3d,transparent 70%),radial-gradient(560px 460px at 92% 18%,#9d451f36,transparent 70%),radial-gradient(620px 480px at 70% 95%,#72301830,transparent 70%),radial-gradient(480px 380px at 5% 90%,#e8662f26,transparent 70%)}
+:root[data-theme="dark"] .sidebar{background:linear-gradient(180deg,#21160ff0,#100d0aeb);border-color:#ffffff16}
+:root[data-theme="dark"] .main-nav,:root[data-theme="dark"] .range{background:linear-gradient(180deg,#56321fbb,#2b1d15bb);border-color:#ffffff32}
+:root[data-theme="dark"] .nav-item,:root[data-theme="dark"] .range button{color:#f8f1e9}
+:root[data-theme="dark"] .nav-item:hover,:root[data-theme="dark"] .range button:hover{background:#e8662f35;color:#fff}
+:root[data-theme="dark"] .nav-item.active,:root[data-theme="dark"] .range button.active{background:linear-gradient(180deg,#f58a55,#bd4a1d);color:#fff;box-shadow:0 4px 16px #9a3f1f70,inset 0 1px 1px #ffffff80}
+:root[data-theme="dark"] .mode-pill,:root[data-theme="dark"] .chip{background:linear-gradient(180deg,#4c2b1bbf,#2a1c15bf);border-color:#ffffff30}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .alert-card,:root[data-theme="dark"] .provider-chip,:root[data-theme="dark"] .data-grid article,:root[data-theme="dark"] .data-panel{background:linear-gradient(160deg,#2b1e16e8,#19130fe8);border-color:#ffffff24;color:var(--ink);box-shadow:0 12px 34px #0006,inset 0 1px 1px #ffffff18}
+:root[data-theme="dark"] .gradient{background:linear-gradient(145deg,#683e2b,#513324 55%,#67392b);border-color:#ffffff2b}
+:root[data-theme="dark"] .primary-button{background:linear-gradient(180deg,#e8662f,#a83d16);color:#fff}
+:root[data-theme="dark"] .ghost-button,:root[data-theme="dark"] .row-action,:root[data-theme="dark"] .history-toolbar button{background:linear-gradient(180deg,#3b2b21,#251a14);border-color:#ffffff30;color:var(--ink)}
+:root[data-theme="dark"] .search-form input,:root[data-theme="dark"] .history-toolbar input{background:linear-gradient(180deg,#160f0b,#21160f);border-color:#71533f;color:var(--ink)}
+:root[data-theme="dark"] .search-form input::placeholder,:root[data-theme="dark"] .history-toolbar input::placeholder{color:#c0b5ab;opacity:1}
+:root[data-theme="dark"] .history-row{border-color:#ffffff24}
+:root[data-theme="dark"] .history-row:hover{background:#e8662f18}
+:root[data-theme="dark"] .bar-track,:root[data-theme="dark"] .chip{background:#ffffff18}
+:root[data-theme="dark"] .disclaimer{background:#ffffff0b;border-color:#ffffff30}
+:root[data-theme="dark"] .status-tag,:root[data-theme="dark"] .attack-id{border-color:#ffffff30}
+:root[data-theme="dark"] form#login-form{background-color:#ffffffb3;background-image:none;border-color:#ffffffc9}
+:root[data-theme="dark"] .login-button{background:linear-gradient(180deg,#e8662f,#b8421a)}
+:root[data-theme="dark"] .glass-thumb{background:linear-gradient(180deg,#f6a06eeb,#c94d20c9);box-shadow:0 5px 18px #8c351f77,inset 0 1px 1px #ffffffa6,inset 0 -2px 4px #7b2e1859,inset 0 0 0 1px #ffffff70}
+:root[data-theme="dark"] .has-thumb>button.active{color:#fff!important}
+@media(prefers-reduced-transparency:reduce){.main-nav,.range{backdrop-filter:none;-webkit-backdrop-filter:none;background:#eee9e5}:root[data-theme="dark"] .main-nav,:root[data-theme="dark"] .range{background:#33241b}:root[data-theme="dark"] .card,:root[data-theme="dark"] .alert-card,:root[data-theme="dark"] .provider-chip,:root[data-theme="dark"] .data-grid article,:root[data-theme="dark"] .data-panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:#211810}}
+
+/* Workspace details and account actions share the segmented glass pill. */
+.account{
+  gap:3px;
+  max-width:100%;
+  padding:4px;
+  border:1px solid var(--glass-edge);
+  border-radius:999px;
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(18px) saturate(185%);
+  backdrop-filter:blur(18px) saturate(185%);
+  box-shadow:var(--glass-shadow),var(--glass-shine);
+}
+.account .workspace-meta,
+.account .link-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:0 12px;
+  border:0;
+  border-radius:999px;
+  color:var(--mute);
+  font-size:13px;
+  line-height:1.25;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .25s,color .2s,transform .3s var(--spring);
+}
+.account .mode-pill{margin:0 2px}
+.account .link-button:hover{background:#ffffff85;color:var(--ink);text-decoration:none}
+.account .link-button:focus-visible{outline:2px solid #e8662f;outline-offset:1px}
+.account .link-button:active{transform:scale(.97)}
+:root[data-theme="dark"] .account{
+  border-color:#ffffff30;
+  background:linear-gradient(180deg,#56321fbb,#2b1d15bb);
+  box-shadow:0 8px 28px #0005,inset 0 1px 1px #ffffff24;
+}
+:root[data-theme="dark"] .account .workspace-meta,
+:root[data-theme="dark"] .account .link-button{color:#f0e5da}
+:root[data-theme="dark"] .account .link-button:hover{background:#e8662f55;color:#fff}
+@media(max-width:760px){
+  .account{width:100%;justify-content:center;border-radius:22px}
+  .account .workspace-meta,.account .link-button{min-height:40px;padding-inline:10px}
+}
+
+/* Keep the logo, main tabs, and account pill on one row on wide screens. */
+@media(min-width:1300px){
+  .sidebar{flex-wrap:nowrap;gap:8px}
+  .brand{gap:8px;font-size:25px}
+  .brand .logo{width:36px;height:36px}
+  .main-nav{flex:none;gap:2px}
+  .nav-item{min-height:40px;padding-inline:12px}
+  .account{flex-wrap:nowrap;gap:1px;padding:3px}
+  .account .workspace-meta,.account .link-button{min-height:32px;padding-inline:7px;font-size:12px}
+  .account .mode-pill{padding:5px 8px}
+}
+
+
+/* ===== Liquid glass motion (append to the end of app.css, after liquid-glass.css) ===== */
+.glass-thumb{
+  position:absolute;top:5px;left:0;height:calc(100% - 10px);width:0;border-radius:999px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,#ffffffe6,#ffffff8c);
+  box-shadow:0 5px 16px #1a0b0440,inset 0 1px 1px #fff,inset 0 -2px 4px #ffffff80,inset 0 0 0 1px #ffffffa6;
+  opacity:0;transition:left .55s var(--spring),width .55s var(--spring),opacity .2s}
+.glass-thumb.ready{opacity:1}
+.glass-thumb.moving{animation:squish .55s ease-out}
+@keyframes squish{0%{transform:scale(1,1)}35%{transform:scale(1.14,.9)}70%{transform:scale(.98,1.04)}100%{transform:scale(1,1)}}
+.has-thumb>button{z-index:1;background:transparent!important;box-shadow:none!important;transform:none}
+.has-thumb>button:active{transform:scale(.95)}
+.has-thumb>button.active{color:#141416}
+/* pages and cards settle in when you switch tabs */
+.page,.result-section{animation:glassIn .5s var(--spring) backwards}
+@keyframes glassIn{from{opacity:0;transform:translateY(14px) scale(.985)}}
+/* every button gets a soft light sweep on hover */
+.primary-button,.ghost-button,.row-action{position:relative;overflow:hidden}
+.primary-button::after,.ghost-button::after,.row-action::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff59 50%,transparent 65%);transform:translateX(-120%);transition:transform .6s;pointer-events:none}
+.primary-button:hover::after,.ghost-button:hover::after,.row-action:hover::after{transform:translateX(120%)}
+@media(prefers-reduced-motion:reduce){.glass-thumb{transition:none}.glass-thumb.moving,.page,.result-section{animation:none}.primary-button::after,.ghost-button::after,.row-action::after{display:none}}
+
+/* Keep the dark header floating over the page instead of forming a full-width box. */
+:root[data-theme="dark"] .sidebar{
+  background:transparent;
+  border-color:transparent;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  box-shadow:none;
+}
+
+/* Remove the bright white top-edge sheen from glass surfaces in dark mode. */
+:root[data-theme="dark"]{
+  --glass-shine:0 0 0 0 transparent;
+}
+:root[data-theme="dark"] .nav-item.active,
+:root[data-theme="dark"] .range button.active{
+  box-shadow:0 4px 14px #9a3f1f55;
+}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .alert-card,
+:root[data-theme="dark"] .provider-chip,
+:root[data-theme="dark"] .data-grid article,
+:root[data-theme="dark"] .data-panel{
+  box-shadow:0 12px 34px #0006;
+}
+:root[data-theme="dark"] .primary-button{
+  box-shadow:0 8px 20px #b8421a55;
+}
+:root[data-theme="dark"] .ghost-button,
+:root[data-theme="dark"] .row-action,
+:root[data-theme="dark"] .history-toolbar button,
+:root[data-theme="dark"] .status-tag,
+:root[data-theme="dark"] .attack-id{
+  box-shadow:0 3px 10px #0004;
+}
+:root[data-theme="dark"] .account{
+  box-shadow:0 8px 28px #0005;
+}
+:root[data-theme="dark"] .glass-thumb{
+  box-shadow:0 5px 18px #8c351f77;
+}
+:root[data-theme="dark"] .main-nav::before,
+:root[data-theme="dark"] .range::before{
+  display:none;
+}
+
+/* The full-bleed sticky header should not create a horizontal page scrollbar. */
+html{overflow-x:clip}
+.chart-track{fill:none;stroke:#e9e9ec}
+.heat-empty{fill:#e9e9ec}
+:root[data-theme="dark"] .chart-track{stroke:#3a2d24}
+:root[data-theme="dark"] .heat-empty{fill:#3a2d24}
+:root:not([data-theme="dark"]) .sidebar{-webkit-backdrop-filter:none;backdrop-filter:none}
+.has-thumb>button:not(.active):hover{background:#ffffff59!important}
+:root[data-theme="dark"] .has-thumb>button:not(.active):hover{background:#e8662f35!important}
+@media(max-width:600px){
+  .card,.alert-card,.provider-chip,.data-grid article{
+    -webkit-backdrop-filter:blur(12px) saturate(160%);
+    backdrop-filter:blur(12px) saturate(160%);
+  }
+}
+@media(prefers-reduced-transparency:reduce){
+  .account,.mode-pill,.chip{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
+  :root[data-theme="dark"] .account,
+  :root[data-theme="dark"] .mode-pill,
+  :root[data-theme="dark"] .chip{background:#211810}
+}

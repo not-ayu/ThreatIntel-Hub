@@ -72,20 +72,35 @@ applyTheme(savedTheme, false, false);
 async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
   if (options.body && !headers.has("content-type")) headers.set("content-type", "application/json");
-  const response = await fetch(path, { ...options, headers, credentials: "same-origin" });
-  if (response.status === 204) return null;
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    // An expired session sends the user back to sign in.
-    if (response.status === 401 && !path.startsWith("/api/auth/")) {
-      resetWorkspace();
-      showError(el("login-error"), "Your session ended. Sign in again.");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const response = await fetch(path, {
+      ...options,
+      headers,
+      credentials: "same-origin",
+      signal: controller.signal,
+    });
+    if (response.status === 204) return null;
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      // An expired session sends the user back to sign in.
+      if (response.status === 401 && !path.startsWith("/api/auth/")) {
+        resetWorkspace();
+        showError(el("login-error"), "Your session ended. Sign in again.");
+      }
+      const error = new Error(payload.message || `Request failed (${response.status}).`);
+      error.status = response.status;
+      throw error;
     }
-    const error = new Error(payload.message || `Request failed (${response.status}).`);
-    error.status = response.status;
+    return payload;
+  } catch (error) {
+    if (error.name === "AbortError")
+      throw new Error("The request took too long. Try again.", { cause: error });
     throw error;
+  } finally {
+    clearTimeout(timeout);
   }
-  return payload;
 }
 
 function node(tag, className, text) {
@@ -301,7 +316,14 @@ function donut(parts, center, caption) {
   );
   const total = parts.reduce((sum, p) => sum + p.value, 0);
   root.append(
-    svg("circle", { cx: 70, cy: 70, r: 55, fill: "none", stroke: "#ececef", "stroke-width": 17 }),
+    svg("circle", {
+      cx: 70,
+      cy: 70,
+      r: 55,
+      fill: "none",
+      class: "chart-track",
+      "stroke-width": 17,
+    }),
   );
   let offset = 0;
   for (const part of parts) {
@@ -347,7 +369,7 @@ function gauge(percent, text, caption, color) {
     svg("path", {
       d: arc,
       fill: "none",
-      stroke: "#e9e9ec",
+      class: "chart-track",
       "stroke-width": 22,
       "stroke-linecap": "round",
     }),
@@ -390,6 +412,37 @@ function empty(text) {
 
 /* ---------- dashboard ---------- */
 
+function hasDashboardSummary(item) {
+  const fields = [
+    "id",
+    "score",
+    "band",
+    "verdict",
+    "status",
+    "confidence",
+    "confidenceLabel",
+    "sourceCount",
+    "dataMode",
+    "createdAt",
+    "missing",
+  ];
+  return Boolean(
+    item &&
+      item.ioc &&
+      item.ioc.value &&
+      item.ioc.normalised &&
+      item.ioc.type &&
+      fields.every((field) => Object.prototype.hasOwnProperty.call(item, field)) &&
+      item.breakdown &&
+      Array.isArray(item.breakdown.signals) &&
+      Array.isArray(item.missing) &&
+      Array.isArray(item.providers) &&
+      item.providers.every((provider) => provider.key && provider.status) &&
+      Array.isArray(item.attackMappings) &&
+      item.attackMappings.every((mapping) => mapping.techniqueId && mapping.name),
+  );
+}
+
 async function loadDashboard() {
   const run = ++state.dataRun;
   const session = state.session;
@@ -406,8 +459,11 @@ async function loadDashboard() {
       ioc: item.ioc,
     }));
     renderRecent();
-    // Charts need score and provider fields, so read each saved record once.
-    const queue = items.filter((item) => !state.details.has(item.id));
+    // The list response already contains dashboard fields; fetch details only
+    // for older or incomplete list responses, keeping the fallback for them.
+    const queue = items.filter(
+      (item) => !state.details.has(item.id) && !hasDashboardSummary(item),
+    );
     if (queue.length) el("scope-note").textContent = "Loading your lookups…";
     let failed = 0;
     let stop = false;
@@ -844,7 +900,7 @@ function renderActivity(records) {
   const first = new Date(today);
   first.setDate(first.getDate() - weekday - 29 * 7);
   const heat = chart(630, 147, "Lookups per day for the last 30 weeks", "chart heat");
-  const shades = ["#e9e9ec", "#c3e8d4", "#8fd6b0", "#55bd88", "#2f9e6e"];
+  const shades = ["#c3e8d4", "#8fd6b0", "#55bd88", "#2f9e6e"];
   const best = Math.max(1, ...perDay.values());
   for (let i = 0; i < 29 * 7 + weekday + 1; i += 1) {
     const date = new Date(first);
@@ -856,7 +912,9 @@ function renderActivity(records) {
       width: 17,
       height: 17,
       rx: 4,
-      fill: shades[count ? Math.ceil((count / best) * 4) : 0],
+      ...(count
+        ? { fill: shades[Math.max(0, Math.ceil((count / best) * 4) - 1)] }
+        : { class: "heat-empty" }),
     });
     cell.append(svg("title", {}, `${date.toLocaleDateString()}: ${plural(count, "lookup")}`));
     heat.append(cell);
@@ -1430,3 +1488,38 @@ document.addEventListener("keydown", (event) => {
 });
 
 void initialize();
+
+/* ===== Liquid glass sliding bubble (append to the end of app.js) ===== */
+(() => {
+  const groups = [...document.querySelectorAll(".main-nav, .range")];
+  for (const group of groups) {
+    const thumb = document.createElement("span");
+    thumb.className = "glass-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    group.classList.add("has-thumb");
+    group.prepend(thumb);
+    let last = null;
+    const place = () => {
+      const active = group.querySelector("button.active");
+      // a hidden group has no size yet, so wait until it is shown
+      if (!active || !group.offsetWidth) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      thumb.style.left = `${active.offsetLeft}px`;
+      thumb.style.width = `${active.offsetWidth}px`;
+      if (last && last !== active && !reduce) {
+        thumb.classList.remove("moving");
+        void thumb.offsetWidth;
+        thumb.classList.add("moving");
+      }
+      last = active;
+      thumb.classList.add("ready");
+    };
+    // ignore the bubble's own class changes, or it would trigger itself forever
+    new window.MutationObserver((records) => {
+      if (records.some((r) => r.target !== thumb)) place();
+    }).observe(group, { attributes: true, subtree: true, attributeFilter: ["class"] });
+    new window.ResizeObserver(place).observe(group);
+    window.addEventListener("resize", place);
+    place();
+  }
+})();

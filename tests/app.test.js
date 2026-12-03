@@ -10,6 +10,7 @@ process.env.SESSION_SECRET = "phase-one-test-signing-secret-32-bytes-minimum";
 process.env.APP_ORIGIN = "https://threatintel.test";
 process.env.NODE_ENV = "test";
 process.env.DEMO_MODE = "true";
+process.env.LOGIN_RATE_LIMIT_MAX = "5";
 delete process.env.VIRUSTOTAL_API_KEY;
 delete process.env.OTX_API_KEY;
 
@@ -106,4 +107,20 @@ test("login rate limit allows five failures and blocks the sixth", async (t) => 
   assert.equal(blocked.statusCode, 429);
   assert.match(blocked.headers["content-type"], /^application\/problem\+json/);
   assert.equal(blocked.json().code, "RATE_LIMITED");
+  assert.equal(typeof blocked.json().message, "string");
+});
+
+test("login failure limit expires after one minute and successful login resets it", async () => {
+  const { createLoginFailureLimiter } = await import("../src/modules/auth/login-rate-limit.ts");
+  let now = 10_000;
+  const limiter = createLoginFailureLimiter(5, () => now);
+
+  for (let attempt = 0; attempt < 5; attempt += 1) limiter.recordFailure("192.0.2.10");
+  assert.equal(limiter.isLimited("192.0.2.10"), true);
+  assert.equal(limiter.isLimited("192.0.2.11"), false);
+  now += 60_000;
+  assert.equal(limiter.isLimited("192.0.2.10"), false);
+  limiter.recordFailure("192.0.2.10");
+  limiter.reset("192.0.2.10");
+  assert.equal(limiter.isLimited("192.0.2.10"), false);
 });

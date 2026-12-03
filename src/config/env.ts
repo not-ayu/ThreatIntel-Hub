@@ -8,6 +8,7 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   SESSION_PASSPHRASE: z.string().min(16),
   SESSION_SECRET: z.string().min(32),
+  LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(5).default(5),
   PROVIDER_PROFILE: z.enum(["INITIAL", "OTX_FALLBACK"]).default("INITIAL"),
   DEMO_MODE: z
     .enum(["true", "false"])
