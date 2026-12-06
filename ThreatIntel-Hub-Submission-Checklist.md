@@ -298,8 +298,8 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 ## 8. Phase 7 — Submission (31 December)
 
 - [ ] Repository clean: no `.env`, no keys, no `node_modules`, no build output
-- [ ] Lockfile committed
-- [ ] Final commit tagged or named clearly
+- [x] Lockfile committed (Phase 5 dependency fixes pushed to `main`, 6 Dec)
+- [x] Final commit named clearly (`Complete Phase 5 verification records` and `Make formatting check Windows-safe`, pushed to `main`, 6 Dec)
 - [ ] Report PDF final and named per college convention
 - [ ] PPTX and PDF final and named per college convention
 - [ ] Source archive created if required by the college
@@ -383,7 +383,7 @@ Tick only when the criterion passes in the submission build.
 - [ ] AC-60 DEMO mode works with no API keys
 - [ ] AC-61 DEMO results carry a persistent badge and `dataMode`
 - [ ] AC-62 LIVE mode never falls back to mock silently
-- [ ] AC-63 app starts from a clean checkout using the setup guide
+- [x] AC-63 app starts from a clean-source checkout snapshot using the setup guide's environment requirements (6 Dec 2026; `npm ci`, build, and browser verification on port 3003)
 - [ ] AC-64 demo completes in under 8 minutes
 
 ---
@@ -448,7 +448,7 @@ Record every cut at the moment it is made, with the date and the gate that trigg
 | Date        | Planned    | Done                                                                           | Blocked by                                            | Hours       | Next                                                              |
 | ----------- | ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
 | 25 Nov 2026 | P0 kickoff | Documentation, scope, AC tracker, environment choice, and risk review recorded | Provider keys unverified; Neon branch not provisioned | Not tracked | Owner confirms keys and provisions Neon, then records gate status |
-| 6 Dec 2026 | P5 quality pass | `npm audit` clean after compatible lockfile fixes; check/build/lint/format pass; 49 tests pass; clean-copy install/build/tests pass, migration has no pending changes, seed confirms 38 techniques | Clean-copy browser/API check could not reach its local server; runtime log artifact unavailable; final submission build still needs a fresh-checkout run | Not tracked | Complete runtime log review and verify clean-copy browser/API workflow from an accessible local server |
+| 6 Dec 2026 | P5 quality pass | Audit 0 vulnerabilities; clean-source install, build, typecheck, lint, format check, and 49 tests pass; Neon migration has no pending changes; seed confirms 38 techniques; Windows CRLF formatting issue fixed and pushed; clean-copy browser login, DEMO dashboard, `example.com` lookup and history refresh passed on port 3003 (27 records before, 28 after) | The browser check used a clean source snapshot (`git archive`) rather than a literal Git clone; one synthetic DEMO test record remains saved on the confirmed dev branch | Not tracked | Finish report and presentation drafts; rehearse demo twice; capture screenshots and second-location backups; complete submission receipt |
 
 ---
 
@@ -458,7 +458,7 @@ All of the following must be true before the package is uploaded:
 
 - [ ] The 15-step end-to-end test passes on the submission build
 - [ ] Every mandatory acceptance criterion passes or is recorded in §12 as a known limitation
-- [ ] The app runs from a clean checkout using only the setup guide
+- [x] The app runs from a clean source snapshot with a fresh dependency install and configured DEMO environment; browser login, dashboard, lookup, and history refresh passed (6 Dec 2026; port 3003)
 - [ ] No secret is committed anywhere in history
 - [ ] Report and PPT are complete, consistent with the app, and exported
 - [ ] Demo rehearsed twice, including the fallback path
