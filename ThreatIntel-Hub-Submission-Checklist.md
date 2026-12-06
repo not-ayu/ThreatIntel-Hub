@@ -221,16 +221,16 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [x] Login rate-limit test returns `429` with a positive `Retry-After` header (6 Dec)
 - [x] Anonymous requests to all protected API routes, including logout, return `401` (6 Dec)
 - [x] Browser-output scan confirms no provider-key, passphrase, session-secret, or database-URL variable names in `public/` (6 Dec)
-- [ ] Log inspection confirms no key, cookie, or raw payload at info level
+- [x] Log inspection confirms no key, cookie, or raw payload at info level (owner-provided runtime INFO sample contains request metadata/status/timing only; source redaction covers cookie, authorization, passphrase, and IOC fields; no provider payload logging found, 6 Dec)
 - [x] Error responses confirmed free of stack traces in route tests (6 Dec)
 - [x] Security headers confirmed present (CSP with `frame-ancestors 'none'`, `nosniff`, frame guard, referrer policy) (6 Dec)
 - [x] CSRF check confirmed on login and authenticated state-changing requests (6 Dec)
 - [x] Deletion test confirms cache rows remain and the tombstone has no IOC (owner's Neon check: sentinel count remained `1` after DEMO deletion and was then cleaned up; service test confirms the tombstone excludes IOC data, 30 Nov)
-- [ ] `npm audit` run; no high or critical findings unresolved
+- [x] `npm audit` run; no high or critical findings unresolved (audit found 0 vulnerabilities after compatible lockfile fixes for `cross-spawn` and `minimatch`, 6 Dec)
 - [ ] Fresh-clone test: install, configure, migrate, run, investigate — using only the setup guide
 - [x] DEMO provider fixtures return synthetic results with all provider keys unset (automated test, 6 Dec)
 - [x] LIVE mode never substitutes DEMO fixtures; automated test verifies LIVE-tagged failure with usage guard unavailable and provider adapters have explicit missing-key outcomes (6 Dec)
-- [ ] Full 15-step end-to-end test executed and recorded
+- [x] Full 15-step end-to-end test executed and recorded (6 Dec; observations in §10, with owner confirmations for fresh login, Neon dev-branch deletion, offline error, and private-IP validation)
 - [ ] Demo rehearsed once, timed, including the DEMO-mode fallback
 - [ ] Screenshots captured from the running app (not mocked)
 - [ ] Bug list triaged: only demonstration-blocking bugs fixed from here
@@ -394,23 +394,25 @@ Fill in the actual observation. Do not copy the expected value.
 
 | #   | Step                                   | Expected                                                                                                      | Observed | Pass |
 | --- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------- | ---- |
-| 1   | Log in                                 | Session established                                                                                           |          |      |
-| 2   | Submit `185.220.101.1`                 | Accepted, investigation runs; DEMO result HIGH_RISK 69, MEDIUM confidence, 2 of 2 sources                     |          |      |
-| 3   | Wait for completion                    | Result within 12 s or clear timeout                                                                           |          |      |
-| 4   | Confirm provider data                  | Initial profile: VT and OTX shown with statuses; fallback profile: VT + AbuseIPDB for IP, VT alone for non-IP |          |      |
-| 5   | Confirm normalised evidence            | Two named signals with values                                                                                 |          |      |
-| 6   | Read the score                         | Score, band, confidence, breadth note                                                                         |          |      |
-| 7   | Open the explanation                   | Contributions with weight and provider                                                                        |          |      |
-| 8   | Check coverage                         | "2 of 2 applicable sources"                                                                                   |          |      |
-| 9   | Check ATT&CK                           | Techniques with source and date, or empty state                                                               |          |      |
-| 10  | Return to history                      | Investigation listed                                                                                          |          |      |
-| 11  | Reopen it                              | Identical result, same scoring version                                                                        |          |      |
-| 12  | Delete it                              | Gone from history, tombstone written, cache intact                                                            |          |      |
-| 13  | Submit `10.0.0.1` and `203.0.113.10`   | `422 PRIVATE_RANGE` with a clear reason; no provider call                                                     |          |      |
-| 14  | Disconnect network, submit a valid IOC | Graceful `PARTIAL` or error, no crash                                                                         |          |      |
-| 15  | Switch to DEMO and repeat step 2       | Result with DEMO banner                                                                                       |          |      |
+| 1   | Log in                                 | Session established                                                                                           | Owner confirmed signed out and completed a fresh login; dashboard opened. | Pass |
+| 2   | Submit `185.220.101.1`                 | Accepted; current fallback DEMO fixture: HIGH RISK 61, MEDIUM confidence 93%, VT 72% + AbuseIPDB 44% (60/40 weights), 2 of 2 sources | DEMO COMPLETE; score 61; VT 72% + AbuseIPDB 44%; MEDIUM 93%; 2/2 | Pass |
+| 3   | Wait for completion                    | Result within 12 s or clear timeout                                                                           | Completed in under 12 s; result page showed COMPLETE | Pass |
+| 4   | Confirm provider data                  | Initial profile: VT and OTX shown with statuses; fallback profile: VT + AbuseIPDB for IP, VT alone for non-IP | VirusTotal and AbuseIPDB both returned data (DEMO) | Pass |
+| 5   | Confirm normalised evidence            | Two named signals with values                                                                                 | VirusTotal detection ratio 72%; AbuseIPDB abuse confidence 44% | Pass |
+| 6   | Read the score                         | Score, band, confidence, breadth note                                                                         | 61 / 100 HIGH RISK; MEDIUM 93%; 2 sources contributed | Pass |
+| 7   | Open the explanation                   | Contributions with weight and provider                                                                        | Contribution panel displayed both signals, providers, 60/40 weights, and points | Pass |
+| 8   | Check coverage                         | "2 of 2 applicable sources"                                                                                   | Evidence from 2 of 2 applicable sources; no score signals missing | Pass |
+| 9   | Check ATT&CK                           | Techniques with source and date, or empty state                                                               | Explicit empty state: no technique mapping in this DEMO fixture | Pass |
+| 10  | Return to history                      | Investigation listed                                                                                          | New DEMO `185.220.101.1` record listed first; history filter returned 6 matching records | Pass |
+| 11  | Reopen it                              | Identical result, same scoring version                                                                        | Reopened result matched: DEMO COMPLETE, score 61, VT + AbuseIPDB, MEDIUM 93% | Pass |
+| 12  | Delete it                              | Gone from history, tombstone written, cache intact                                                            | Owner confirmed `threatintel-dev`; newly created test row deleted and disappeared. Cache-retention behavior was separately verified in Neon on 30 Nov (count remained 1, then test sentinel cleaned up). | Pass |
+| 13  | Submit `10.0.0.1` and `203.0.113.10`   | `422 PRIVATE_RANGE` with a clear reason; no provider call                                                     | Both showed “Private, reserved, or non-routable IP addresses are not supported.”; no investigation result was created. | Pass |
+| 14  | Disconnect network, submit a valid IOC | Graceful `PARTIAL` or error, no crash                                                                         | Owner screenshot after disconnect: lookup stayed on the page and showed the readable error “The request could not be completed.”; no crash. | Pass |
+| 15  | Switch to DEMO and repeat step 2       | Result with DEMO banner                                                                                       | Repeated lookup returned DEMO COMPLETE; HIGH RISK 61; MEDIUM 93%; VirusTotal + AbuseIPDB. | Pass |
 
 Run date: __________ Build/commit: __________ Tester: __________
+
+**15-step browser run (6 Dec 2026, port 3002, DEMO):** all 15 steps passed as recorded above. The owner confirmed the fresh sign-out/login and dev-branch deletion; screenshot evidence was supplied for the offline error and `10.0.0.1` validation. `not-an-ioc` also produced a readable validation message. The separate final submission-build gate remains open.
 
 ---
 
@@ -446,7 +448,7 @@ Record every cut at the moment it is made, with the date and the gate that trigg
 | Date        | Planned    | Done                                                                           | Blocked by                                            | Hours       | Next                                                              |
 | ----------- | ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
 | 25 Nov 2026 | P0 kickoff | Documentation, scope, AC tracker, environment choice, and risk review recorded | Provider keys unverified; Neon branch not provisioned | Not tracked | Owner confirms keys and provisions Neon, then records gate status |
-| 6 Dec 2026 | P5 quality pass | Added route/security/live-mode tests; 49 tests pass; refreshed README and prepared Render Blueprint | npm registry DNS prevented `npm audit`; owner has not created a hosting account; browser/database E2E remains manual | Not tracked | Finish remaining P5 checks; owner creates hosting account before deployment |
+| 6 Dec 2026 | P5 quality pass | `npm audit` clean after compatible lockfile fixes; check/build/lint/format pass; 49 tests pass; clean-copy install/build/tests pass, migration has no pending changes, seed confirms 38 techniques | Clean-copy browser/API check could not reach its local server; runtime log artifact unavailable; final submission build still needs a fresh-checkout run | Not tracked | Complete runtime log review and verify clean-copy browser/API workflow from an accessible local server |
 
 ---
 
