@@ -428,18 +428,18 @@ function hasDashboardSummary(item) {
   ];
   return Boolean(
     item &&
-      item.ioc &&
-      item.ioc.value &&
-      item.ioc.normalised &&
-      item.ioc.type &&
-      fields.every((field) => Object.prototype.hasOwnProperty.call(item, field)) &&
-      item.breakdown &&
-      Array.isArray(item.breakdown.signals) &&
-      Array.isArray(item.missing) &&
-      Array.isArray(item.providers) &&
-      item.providers.every((provider) => provider.key && provider.status) &&
-      Array.isArray(item.attackMappings) &&
-      item.attackMappings.every((mapping) => mapping.techniqueId && mapping.name),
+    item.ioc &&
+    item.ioc.value &&
+    item.ioc.normalised &&
+    item.ioc.type &&
+    fields.every((field) => Object.prototype.hasOwnProperty.call(item, field)) &&
+    item.breakdown &&
+    Array.isArray(item.breakdown.signals) &&
+    Array.isArray(item.missing) &&
+    Array.isArray(item.providers) &&
+    item.providers.every((provider) => provider.key && provider.status) &&
+    Array.isArray(item.attackMappings) &&
+    item.attackMappings.every((mapping) => mapping.techniqueId && mapping.name),
   );
 }
 
@@ -461,9 +461,7 @@ async function loadDashboard() {
     renderRecent();
     // The list response already contains dashboard fields; fetch details only
     // for older or incomplete list responses, keeping the fallback for them.
-    const queue = items.filter(
-      (item) => !state.details.has(item.id) && !hasDashboardSummary(item),
-    );
+    const queue = items.filter((item) => !state.details.has(item.id) && !hasDashboardSummary(item));
     if (queue.length) el("scope-note").textContent = "Loading your lookups…";
     let failed = 0;
     let stop = false;

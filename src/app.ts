@@ -31,7 +31,21 @@ const loginSchema = z.object({ passphrase: z.string().min(1).max(1024) }).strict
 const investigationSchema = z.object({ ioc: z.string().min(1).max(2048) }).strict();
 const idSchema = z.string().uuid();
 
-export async function buildApp(): Promise<FastifyInstance> {
+interface AppServices {
+  createInvestigation: typeof createInvestigation;
+  getInvestigation: typeof getInvestigation;
+  listInvestigations: typeof listInvestigations;
+  deleteInvestigation: typeof deleteInvestigation;
+}
+
+export async function buildApp(overrides: Partial<AppServices> = {}): Promise<FastifyInstance> {
+  const services: AppServices = {
+    createInvestigation,
+    getInvestigation,
+    listInvestigations,
+    deleteInvestigation,
+    ...overrides,
+  };
   const publicRoot = join(process.cwd(), "public");
   const loginFailureLimiter = createLoginFailureLimiter(env.LOGIN_RATE_LIMIT_MAX);
   const app = Fastify({
@@ -135,12 +149,8 @@ export async function buildApp(): Promise<FastifyInstance> {
         requireSameOrigin,
         async (request, reply) => {
           if (loginFailureLimiter.isLimited(request.ip)) {
-            return sendProblem(
-              reply,
-              429,
-              "RATE_LIMITED",
-              "Too many requests. Try again later.",
-            );
+            reply.header("Retry-After", loginFailureLimiter.retryAfterSeconds(request.ip));
+            return sendProblem(reply, 429, "RATE_LIMITED", "Too many requests. Try again later.");
           }
         },
       ],
@@ -186,7 +196,7 @@ export async function buildApp(): Promise<FastifyInstance> {
           "INVALID_REQUEST",
           "Provide an IOC as a string in the `ioc` field.",
         );
-      const result = await createInvestigation(parsed.data.ioc);
+      const result = await services.createInvestigation(parsed.data.ioc);
       // The investigation and provider outcomes are persisted even when every
       // provider is unavailable. Return the saved result so the UI can show the
       // per-provider state instead of treating a completed lookup as a lost request.
@@ -211,7 +221,7 @@ export async function buildApp(): Promise<FastifyInstance> {
       ) {
         return sendProblem(reply, 400, "INVALID_QUERY", "Cursor must be a valid investigation ID.");
       }
-      const rows = await listInvestigations({
+      const rows = await services.listInvestigations({
         limit,
         ...(typeof query.q === "string" ? { q: query.q.slice(0, 253) } : {}),
         ...(typeof query.cursor === "string" ? { cursor: query.cursor } : {}),
@@ -228,7 +238,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     async (request, reply) => {
       if (!idSchema.safeParse(request.params.id).success)
         return sendProblem(reply, 400, "INVALID_ID", "Investigation ID is invalid.");
-      return getInvestigation(request.params.id);
+      return services.getInvestigation(request.params.id);
     },
   );
 
@@ -240,7 +250,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     async (request, reply) => {
       if (!idSchema.safeParse(request.params.id).success)
         return sendProblem(reply, 400, "INVALID_ID", "Investigation ID is invalid.");
-      await deleteInvestigation(request.params.id);
+      await services.deleteInvestigation(request.params.id);
       return reply.code(204).send();
     },
   );

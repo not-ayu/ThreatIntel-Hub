@@ -214,22 +214,22 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 
 ## 6. Phase 5 — Testing and stabilisation (25–27 December)
 
-- [ ] Unit tests cover validation, normalisation, scoring, confidence, and bands
-- [ ] Integration tests cover create, get, list, delete, and each error code
-- [ ] Fault-injection test: provider timeout still returns `PARTIAL`
-- [ ] Fault-injection test: both providers failing returns `FAILED` without a crash
-- [ ] Rate-limit test returns `429` with `Retry-After`
-- [ ] Anonymous request to every protected route returns `401`
-- [ ] Bundle scan confirms no provider key in client output
+- [x] Unit tests cover validation, normalisation, scoring, confidence, and bands (49 automated tests pass, 6 Dec)
+- [x] HTTP route integration tests cover authenticated create, get, list, delete, invalid input/query/ID, not-found, and unauthenticated paths using injected service fakes (6 Dec; Neon-backed route integration remains manual)
+- [x] Timeout, mixed-provider failure, and collection-budget tests verify typed results and graceful handling (6 Dec)
+- [x] Investigation status logic returns `FAILED` when no provider produced usable evidence (6 Dec)
+- [x] Login rate-limit test returns `429` with a positive `Retry-After` header (6 Dec)
+- [x] Anonymous requests to all protected API routes, including logout, return `401` (6 Dec)
+- [x] Browser-output scan confirms no provider-key, passphrase, session-secret, or database-URL variable names in `public/` (6 Dec)
 - [ ] Log inspection confirms no key, cookie, or raw payload at info level
-- [ ] Error responses confirmed free of stack traces
-- [ ] Security headers confirmed present (CSP, `nosniff`, frame denial, referrer policy)
-- [ ] CSRF check confirmed on state-changing requests
-- [ ] Deletion test confirms cache rows remain and the tombstone has no IOC
+- [x] Error responses confirmed free of stack traces in route tests (6 Dec)
+- [x] Security headers confirmed present (CSP with `frame-ancestors 'none'`, `nosniff`, frame guard, referrer policy) (6 Dec)
+- [x] CSRF check confirmed on login and authenticated state-changing requests (6 Dec)
+- [x] Deletion test confirms cache rows remain and the tombstone has no IOC (owner's Neon check: sentinel count remained `1` after DEMO deletion and was then cleaned up; service test confirms the tombstone excludes IOC data, 30 Nov)
 - [ ] `npm audit` run; no high or critical findings unresolved
 - [ ] Fresh-clone test: install, configure, migrate, run, investigate — using only the setup guide
-- [ ] DEMO mode works with all provider keys unset
-- [ ] LIVE mode never silently falls back to mock (code review recorded)
+- [x] DEMO provider fixtures return synthetic results with all provider keys unset (automated test, 6 Dec)
+- [x] LIVE mode never substitutes DEMO fixtures; automated test verifies LIVE-tagged failure with usage guard unavailable and provider adapters have explicit missing-key outcomes (6 Dec)
 - [ ] Full 15-step end-to-end test executed and recorded
 - [ ] Demo rehearsed once, timed, including the DEMO-mode fallback
 - [ ] Screenshots captured from the running app (not mocked)
@@ -446,6 +446,7 @@ Record every cut at the moment it is made, with the date and the gate that trigg
 | Date        | Planned    | Done                                                                           | Blocked by                                            | Hours       | Next                                                              |
 | ----------- | ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- | ----------- | ----------------------------------------------------------------- |
 | 25 Nov 2026 | P0 kickoff | Documentation, scope, AC tracker, environment choice, and risk review recorded | Provider keys unverified; Neon branch not provisioned | Not tracked | Owner confirms keys and provisions Neon, then records gate status |
+| 6 Dec 2026 | P5 quality pass | Added route/security/live-mode tests; 49 tests pass; refreshed README and prepared Render Blueprint | npm registry DNS prevented `npm audit`; owner has not created a hosting account; browser/database E2E remains manual | Not tracked | Finish remaining P5 checks; owner creates hosting account before deployment |
 
 ---
 

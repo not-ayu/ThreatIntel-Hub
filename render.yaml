@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: threatintel-hub
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run prisma:deploy && npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DEMO_MODE
+        value: true
+      - key: PROVIDER_PROFILE
+        value: INITIAL
+      - key: APP_ORIGIN
+        fromService:
+          name: threatintel-hub
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_PASSPHRASE
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

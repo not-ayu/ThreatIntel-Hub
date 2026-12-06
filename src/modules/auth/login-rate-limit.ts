@@ -6,10 +6,7 @@ interface FailureWindow {
   expiresAt: number;
 }
 
-export function createLoginFailureLimiter(
-  maxAttempts: number,
-  now: () => number = Date.now,
-) {
+export function createLoginFailureLimiter(maxAttempts: number, now: () => number = Date.now) {
   const failures = new Map<string, FailureWindow>();
 
   function current(ip: string): FailureWindow | undefined {
@@ -24,6 +21,10 @@ export function createLoginFailureLimiter(
   return {
     isLimited(ip: string): boolean {
       return (current(ip)?.count ?? 0) >= maxAttempts;
+    },
+    retryAfterSeconds(ip: string): number {
+      const entry = current(ip);
+      return entry ? Math.max(1, Math.ceil((entry.expiresAt - now()) / 1000)) : 0;
     },
     recordFailure(ip: string): void {
       const entry = current(ip);
