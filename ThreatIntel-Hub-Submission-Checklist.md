@@ -291,7 +291,7 @@ Documentation read on 25 November: [VirusTotal API v3 overview](https://docs.vir
 - [ ] Demo script final, with timings and fallback instructions
 - [ ] Backup demo video recorded
 - [ ] Backup screenshot set saved outside the repository
-- [ ] Known-limitations page reachable from the UI
+- [x] Known limitations are reachable in the data-handling panel, including provisional scoring weights, confidence cap, missing evidence, and empty ATT&CK fallback context (6 Dec)
 
 ---
 
