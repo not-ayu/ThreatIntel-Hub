@@ -1,6 +1,22 @@
 {
   "name": "threatintel-hub",
   "version": "0.1.0",
+  "description": "A private, explainable threat intelligence workspace: look up IPs, domains, URLs and hashes and see why each gets its risk score.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/not-ayu/ThreatIntel-Hub.git"
+  },
+  "homepage": "https://threatintel-hub.onrender.com",
+  "keywords": [
+    "threat-intelligence",
+    "ioc",
+    "virustotal",
+    "mitre-attack",
+    "fastify",
+    "prisma",
+    "typescript"
+  ],
   "private": true,
   "type": "module",
   "engines": {

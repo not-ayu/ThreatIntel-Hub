@@ -3,4 +3,4 @@ dist/
 coverage/
 src/generated/prisma/
 prisma/migrations/
-Md/
+docs/reports/

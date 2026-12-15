@@ -1,6 +1,6 @@
 # Owner-provided project inputs and evidence
 
-**Last reviewed:** 3 December 2026
+**Last reviewed:** 15 December 2026
 
 This note records the project resources, decisions, design direction, and manual
 evidence supplied by the project owner. It does not contain credentials or
@@ -10,7 +10,8 @@ automated tests listed in the project checklist.
 
 ## Phase status
 
-The execution checklist currently marks all tasks in Phases 0–4 complete:
+The execution checklist marks all tasks in Phases 0–4 complete and Phase 5
+mostly complete:
 
 | Phase | Checklist items checked | Open items in phase |
 | --- | ---: | ---: |
@@ -19,13 +20,33 @@ The execution checklist currently marks all tasks in Phases 0–4 complete:
 | 2 — Threat intelligence integrations | 23 | 0 |
 | 3 — Scoring, history, ATT&CK | 25 | 0 |
 | 4 — Frontend and integration | 22 | 0 |
+| 5 — Testing and stabilisation | 16 | 4 |
 
-Phase 5 and later are not complete. The Phase 5 acceptance checklist is still
-open, and the fifteen-step end-to-end test record has no observations entered.
+Phase 5 evidence recorded in the checklist includes 49 passing automated
+tests, a clean `npm audit`, and the fifteen-step end-to-end browser run,
+executed on 6 December 2026 in DEMO mode with all fifteen steps recorded as
+passed (checklist §10). The four open Phase 5 items are the fresh-clone test,
+a timed demo rehearsal, screenshots captured from the running app, and bug
+triage. Gate G5 is therefore not yet marked as passed, and the final run of the
+fifteen-step test on the submission build remains a Phase 7 item. Phase 6
+(documentation and package) and Phase 7 (submission) are not complete.
+
 The checklist describes Gate G4 as the browser workflow from login through
-delete, but does not separately mark that gate as passed. See
-[`ThreatIntel-Hub-Submission-Checklist.md`](../ThreatIntel-Hub-Submission-Checklist.md)
+delete. Its Phase 4 items, and the browser run above, cover that workflow, but
+the gate itself is not separately marked as passed. See
+[`planning/ThreatIntel-Hub-Submission-Checklist.md`](planning/ThreatIntel-Hub-Submission-Checklist.md)
 for the live status and evidence.
+
+## Public deployment (owner-reported)
+
+- The owner deployed the app to Render from the repository's Blueprint, backed
+  by Neon, at <https://threatintel-hub.onrender.com>. See the
+  [deployment guide](deployment.md) for the configuration.
+- The owner reports the service running in LIVE mode (`DEMO_MODE=false`) and
+  showed a successful LIVE result from the deployed service.
+- This is reported evidence from the owner. The checklist has not yet been
+  updated with a dated deployment record, so deployment is not counted among
+  the checklist items above.
 
 ## Accounts and environment supplied by the owner
 
