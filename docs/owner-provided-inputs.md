@@ -42,8 +42,10 @@ for the live status and evidence.
 - The owner deployed the app to Render from the repository's Blueprint, backed
   by Neon, at <https://threatintel-hub.onrender.com>. See the
   [deployment guide](deployment.md) for the configuration.
-- The owner reports the service running in LIVE mode (`DEMO_MODE=false`) and
-  showed a successful LIVE result from the deployed service.
+- The owner set `DEMO_MODE=false` in Render and the service runs the `INITIAL`
+  provider profile (VirusTotal + OTX). Owner screenshots from 15 December 2026
+  show the LIVE MODE badge and a LIVE `example.com` result (score 34, LOW RISK,
+  MEDIUM confidence 83%, both providers returned data).
 - This is reported evidence from the owner. The checklist has not yet been
   updated with a dated deployment record, so deployment is not counted among
   the checklist items above.

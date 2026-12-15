@@ -5,9 +5,9 @@ ThreatIntel Hub runs as a single Render web service, defined by the repository's
 
 - **Public URL:** <https://threatintel-hub.onrender.com>
 - **Current mode:** `LIVE` (`DEMO_MODE=false`), using real provider lookups
-- **Provider profile:** the documented fallback, VirusTotal plus AbuseIPDB for IP
-  indicators and VirusTotal alone for domains, URLs and hashes
-  (see [provider response shapes](provider-shapes.md) for why OTX was replaced)
+- **Provider profile:** `INITIAL`, VirusTotal plus AlienVault OTX
+  (the `OTX_FALLBACK` profile, VirusTotal plus AbuseIPDB for IPs, is built in
+  but not active; see [provider response shapes](provider-shapes.md))
 - **Access:** passphrase protected, single owner
 
 The committed Blueprint is intentionally conservative: it **starts in DEMO mode**
@@ -26,10 +26,10 @@ private environment settings, as described below.
 | `DATABASE_URL` | Render dashboard (private) | Neon connection string with TLS |
 | `SESSION_PASSPHRASE` | Render dashboard (private) | Workspace passphrase, 16+ characters |
 | `DEMO_MODE` | `render.yaml` default `true`; set to `false` in the dashboard for LIVE | `true` or `false` |
-| `PROVIDER_PROFILE` | `render.yaml` default `INITIAL`; set in the dashboard for the fallback profile | `INITIAL` or `OTX_FALLBACK` |
+| `PROVIDER_PROFILE` | `render.yaml` (`INITIAL`) | `INITIAL` (active) or `OTX_FALLBACK` |
 | `VIRUSTOTAL_API_KEY` | Render dashboard (private) | LIVE only |
-| `ABUSEIPDB_API_KEY` | Render dashboard (private) | LIVE with the fallback profile |
-| `OTX_API_KEY` | Render dashboard (private) | Only for the `INITIAL` profile |
+| `OTX_API_KEY` | Render dashboard (private) | LIVE with the `INITIAL` profile |
+| `ABUSEIPDB_API_KEY` | Render dashboard (private) | Only for the `OTX_FALLBACK` profile |
 
 Secret values are only ever entered in Render's private environment settings.
 Never put them in this repository, in chat, in screenshots, or in an issue.
@@ -55,9 +55,10 @@ Never put them in this repository, in chat, in screenshots, or in an issue.
 ## Switching to LIVE mode
 
 1. In the Render dashboard, add the provider keys for your profile:
-   `VIRUSTOTAL_API_KEY` and `ABUSEIPDB_API_KEY` for the fallback profile, or
-   `VIRUSTOTAL_API_KEY` and `OTX_API_KEY` for the initial profile.
-2. Set `PROVIDER_PROFILE` to match (`OTX_FALLBACK` or `INITIAL`).
+   `VIRUSTOTAL_API_KEY` and `OTX_API_KEY` for the `INITIAL` profile, or
+   `VIRUSTOTAL_API_KEY` and `ABUSEIPDB_API_KEY` for the `OTX_FALLBACK` profile.
+2. Leave `PROVIDER_PROFILE` at `INITIAL`, or set it to `OTX_FALLBACK` to match
+   the keys you added.
 3. Set `DEMO_MODE=false` and let the service redeploy.
 4. Verify: open `/api/config` and confirm it reports `"dataMode":"LIVE"`, then
    sign in and check that the badge no longer says DEMO. Run one lookup, for
@@ -103,5 +104,6 @@ the dashboard.
 | Deploy fails at startup with "Invalid environment configuration" | A required variable is missing or too short: `DATABASE_URL`, `SESSION_PASSPHRASE` (16+), `SESSION_SECRET` (32+) |
 | Login works locally but not on Render | `APP_ORIGIN` does not match the URL you opened; the app rejects cross-origin requests |
 | Badge still says DEMO after the change | `DEMO_MODE` was reset by a Blueprint sync, or the redeploy has not finished |
+| IP lookups show OTX as `TIMEOUT` and the result is `PARTIAL` | OTX is slow for IPv4 lookups (observed during provider validation); the missing evidence is shown, not scored as zero |
 | A provider shows an error instead of data | Missing or invalid key, provider rate limit, or the daily cap was reached; the provider panel shows the reason |
 | History is empty after switching branches | You are connected to a different Neon branch than before |

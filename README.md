@@ -36,6 +36,27 @@ asks the configured intelligence providers, normalises what they say, and shows:
 > It is an analyst aid, not an oracle. Provider assertions are not independently
 > verified, and the provisional score is not a calibrated probability.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/assets/result.png" alt="Result page for example.com showing a risk score of 34, medium confidence, and the per-signal score contribution" width="900">
+</p>
+
+<p align="center">
+  <img src="docs/assets/attack-context.png" alt="MITRE ATT&CK context panel with provider-asserted techniques and provider coverage" width="900">
+</p>
+
+<details>
+<summary>More screenshots: dashboard, dark mode, analytics</summary>
+
+<p align="center">
+  <img src="docs/assets/dashboard.png" alt="Dashboard with the investigation form and verdict summary cards" width="900">
+  <img src="docs/assets/dashboard-dark.png" alt="Dashboard in dark mode" width="900">
+  <img src="docs/assets/analytics.png" alt="Analytics: indicator types, provider response rate and verdict flow" width="900">
+</p>
+
+</details>
+
 ## Current status
 
 | | |
@@ -43,7 +64,7 @@ asks the configured intelligence providers, normalises what they say, and shows:
 | **Version** | V0.1 submission edition |
 | **Deployment** | Live on Render, backed by a Neon PostgreSQL database |
 | **Mode** | `LIVE`: real provider lookups. `DEMO` mode (synthetic fixtures, no keys) is available for local runs |
-| **Providers** | VirusTotal, plus AbuseIPDB for IP indicators (documented fallback profile, see [why](docs/provider-shapes.md)) |
+| **Providers** | VirusTotal + AlienVault OTX (`INITIAL` profile). A documented AbuseIPDB fallback profile for IPs is built in but not the active profile, see [provider notes](docs/provider-shapes.md) |
 | **Access** | Single-owner workspace, passphrase protected |
 | **Tests** | 49 automated tests, plus a recorded 15-step browser end-to-end run |
 | **CI** | Build, tests, lint and format checks on every push and pull request |
@@ -234,8 +255,10 @@ Stated plainly, because they matter:
 
 - One or two intelligence sources per lookup, so confidence is capped at `MEDIUM`.
 - Scoring weights are provisional and not calibrated against a labelled dataset.
-- ATT&CK mappings come from provider assertions only; under the fallback profile
-  there is no technique mapping yet.
+- ATT&CK mappings come from provider assertions only (OTX pulses). Under the
+  fallback profile there is no technique mapping yet.
+- OTX can time out on IP lookups. That produces a `PARTIAL` result with the
+  missing evidence shown, never a silent zero (see [provider notes](docs/provider-shapes.md)).
 - Single-owner access (no multi-user accounts) and no job cancellation in the
   synchronous V0.1 flow.
 - Third-party providers receive submitted indicators in LIVE mode.
