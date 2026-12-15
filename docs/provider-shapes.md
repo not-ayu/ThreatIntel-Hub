@@ -38,9 +38,9 @@ This sample produced no malicious or suspicious detections.
   the documented technique-ID format.
 
 These observations are one-time samples, not a guarantee that provider fields
-or account behavior will never change. The 12 December OTX viability gate
-remains in force. No credentials or full provider payloads are stored in this
-document.
+or account behavior will never change. The OTX viability gate was decided early
+on 30 November 2026 (see below), so this note is historical context for it. No
+credentials or full provider payloads are stored in this document.
 
 ## Additional LIVE normalizer checks
 
